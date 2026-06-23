@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase Change Memory — Wong et al. (2010) · Phân tích nghiên cứu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0A0D13;
+            --bg2: #0E121B;
+            --panel: #141925;
+            --panel2: #1A2030;
+            --line: rgba(255, 255, 255, .08);
+            --line2: rgba(255, 255, 255, .14);
+            --text: #E8EBF2;
+            --muted: #8B95AB;
+            --dim: #5C6680;
+            --amor: #FF6B35;
+            /* vô định hình / điện trở cao / nóng-chảy */
+            --amor2: #FF3B30;
+            --crys: #2DD4D9;
+            /* tinh thể / điện trở thấp / mát */
+            --crys2: #14B8C0;
+            --gold: #F5B642;
+            /* nhiệt độ kết tinh */
+            --vio: #A78BFA;
+            --grid: rgba(255, 255, 255, .06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            background-image: radial-gradient(900px 500px at 80% -5%, rgba(255, 107, 53, .07), transparent 60%),
+                radial-gradient(800px 600px at 0% 30%, rgba(45, 212, 217, .05), transparent 55%);
+            background-attachment: fixed;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .disp {
+            font-family: 'Space Grotesk', sans-serif
+        }
+
+        /* ---------- progress bar ---------- */
+        #prog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0;
+            z-index: 99;
+            background: linear-gradient(90deg, var(--crys), var(--amor));
+            transition: width .1s
+        }
+
+        /* ---------- nav ---------- */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(14px);
+            background: rgba(10, 13, 19, .78);
+            border-bottom: 1px solid var(--line)
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            height: 60px;
+            overflow-x: auto
+        }
+
+        nav .brand {
+            font-family: 'JetBrains Mono';
+            font-size: 13px;
+            color: var(--amor);
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: .5px
+        }
+
+        nav a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+            transition: color .2s;
+            font-weight: 500
+        }
+
+        nav a:hover {
+            color: var(--text)
+        }
+
+        /* ---------- hero ---------- */
+        header {
+            padding: 90px 0 70px;
+            border-bottom: 1px solid var(--line);
+            position: relative;
+            overflow: hidden
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--crys);
+            margin-bottom: 22px
+        }
+
+        h1.title {
+            font-family: 'Space Grotesk';
+            font-weight: 700;
+            font-size: clamp(38px, 6.5vw, 76px);
+            line-height: 1.02;
+            letter-spacing: -2px
+        }
+
+        h1.title .gr {
+            background: linear-gradient(100deg, var(--amor), var(--gold) 55%, var(--crys));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 680px;
+            margin-top: 24px
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 34px
+        }
+
+        .chip {
+            font-family: 'JetBrains Mono';
+            font-size: 11.5px;
+            padding: 7px 13px;
+            border: 1px solid var(--line2);
+            border-radius: 999px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, .02)
+        }
+
+        .chip b {
+            color: var(--text);
+            font-weight: 500
+        }
+
+        /* state toggle hero widget */
+        .state-demo {
+            margin-top: 46px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: linear-gradient(180deg, var(--panel), var(--bg2));
+            padding: 26px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            overflow: hidden
+        }
+
+        .state-demo .half {
+            padding: 14px 22px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: .3s;
+            border: 1px solid transparent
+        }
+
+        .state-demo .half.act-a {
+            background: rgba(255, 107, 53, .10);
+            border-color: rgba(255, 107, 53, .4)
+        }
+
+        .state-demo .half.act-c {
+            background: rgba(45, 212, 217, .10);
+            border-color: rgba(45, 212, 217, .4)
+        }
+
+        .state-demo .lbl {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: var(--muted)
+        }
+
+        .state-demo .big {
+            font-family: 'Space Grotesk';
+            font-size: 26px;
+            font-weight: 600;
+            margin-top: 4px
+        }
+
+        .state-demo .desc {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 8px
+        }
+
+        .amor-c {
+            color: var(--amor)
+        }
+
+        .crys-c {
+            color: var(--crys)
+        }
+
+        .gold-c {
+            color: var(--gold)
+        }
+
+        .vio-c {
+            color: var(--vio)
+        }
+
+        /* ---------- sections ---------- */
+        section {
+            padding: 74px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .sec-no {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            color: var(--amor);
+            letter-spacing: 2px
+        }
+
+        h2 {
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            font-size: clamp(26px, 3.6vw, 38px);
+            letter-spacing: -.5px;
+            margin: 10px 0 8px
+        }
+
+        .lead {
+            color: var(--muted);
+            font-size: 16.5px;
+            max-width: 760px;
+            margin-bottom: 18px
+        }
+
+        p {
+            margin: 14px 0;
+            font-size: 15.5px
+        }
+
+        p.body {
+            color: #C9D0DE
+        }
+
+        strong {
+            color: #fff;
+            font-weight: 600
+        }
+
+        .hl-a {
+            color: var(--amor);
+            font-weight: 600
+        }
+
+        .hl-c {
+            color: var(--crys);
+            font-weight: 600
+        }
+
+        .hl-g {
+            color: var(--gold);
+            font-weight: 600
+        }
+
+        /* cards / grid */
+        .grid {
+            display: grid;
+            gap: 18px;
+            margin-top: 24px
+        }
+
+        .g2 {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .g3 {
+            grid-template-columns: repeat(3, 1fr)
+        }
+
+        .g4 {
+            grid-template-columns: repeat(4, 1fr)
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px
+        }
+
+        .card h3 {
+            font-family: 'Space Grotesk';
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .card p {
+            font-size: 14px;
+            color: var(--muted);
+            margin: 6px 0
+        }
+
+        .card .ic {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+            flex: none
+        }
+
+        /* stat */
+        .stat {
+            background: linear-gradient(180deg, var(--panel), var(--bg2));
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px 20px
+        }
+
+        .stat .num {
+            font-family: 'Space Grotesk';
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1
+        }
+
+        .stat .cap {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 9px
+        }
+
+        /* chart frame */
+        .figure {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            margin-top: 24px
+        }
+
+        .figure .ftitle {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            color: var(--crys);
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        .figure .fcap {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 12px;
+            border-top: 1px dashed var(--line);
+            padding-top: 12px
+        }
+
+        .chart-box {
+            position: relative;
+            height: 340px;
+            margin-top: 14px
+        }
+
+        .chart-box.tall {
+            height: 400px
+        }
+
+        /* table */
+        .tbl-wrap {
+            overflow-x: auto;
+            margin-top: 24px;
+            border: 1px solid var(--line);
+            border-radius: 16px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+            min-width: 560px
+        }
+
+        th,
+        td {
+            padding: 13px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--line)
+        }
+
+        th {
+            font-family: 'JetBrains Mono';
+            font-size: 11.5px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: rgba(255, 255, 255, .02)
+        }
+
+        td {
+            color: #C9D0DE
+        }
+
+        td:first-child {
+            font-weight: 600;
+            color: #fff
+        }
+
+        tr:last-child td {
+            border-bottom: none
+        }
+
+        .tag {
+            display: inline-block;
+            font-family: 'JetBrains Mono';
+            font-size: 10.5px;
+            padding: 3px 8px;
+            border-radius: 6px
+        }
+
+        .t-pcm {
+            background: rgba(255, 107, 53, .16);
+            color: var(--amor)
+        }
+
+        .t-dram {
+            background: rgba(45, 212, 217, .16);
+            color: var(--crys)
+        }
+
+        .t-flash {
+            background: rgba(167, 139, 250, .16);
+            color: var(--vio)
+        }
+
+        /* flow diagram boxes */
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 0;
+            margin-top: 22px
+        }
+
+        .flow .step {
+            flex: 1;
+            min-width: 150px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            position: relative
+        }
+
+        .flow .arrow {
+            display: grid;
+            place-items: center;
+            color: var(--dim);
+            font-size: 22px;
+            padding: 0 6px
+        }
+
+        .flow .step .k {
+            font-family: 'JetBrains Mono';
+            font-size: 11px;
+            color: var(--amor);
+            letter-spacing: 1px
+        }
+
+        .flow .step .v {
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            font-size: 15px;
+            margin-top: 5px
+        }
+
+        .flow .step small {
+            display: block;
+            color: var(--muted);
+            font-size: 12.5px;
+            margin-top: 6px
+        }
+
+        .note {
+            border-left: 3px solid var(--gold);
+            background: rgba(245, 182, 66, .06);
+            padding: 14px 18px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 20px;
+            font-size: 14.5px;
+            color: #D5DAE6
+        }
+
+        .note b {
+            color: var(--gold)
+        }
+
+        .svg-frame {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 24px
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 14px;
+            font-size: 12.5px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono'
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .legend i {
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
+            display: inline-block
+        }
+
+        footer {
+            padding: 60px 0 80px;
+            color: var(--muted);
+            font-size: 13.5px
+        }
+
+        footer .wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .7s, transform .7s
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        @media(max-width:820px) {
+
+            .g2,
+            .g3,
+            .g4,
+            .state-demo {
+                grid-template-columns: 1fr
+            }
+
+            .flow .arrow {
+                transform: rotate(90deg)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="prog"></div>
+
+    <nav>
+        <div class="wrap">
+            <span class="brand">◆ PCM · WONG 2010</span>
+            <a href="#intro">Bối cảnh</a>
+            <a href="#gst">Cơ chế GST</a>
+            <a href="#op">SET / RESET</a>
+            <a href="#mat">Vật liệu</a>
+            <a href="#device">Thiết bị & Scaling</a>
+            <a href="#mlc">MLC & 3D</a>
+            <a href="#rel">Retention & Endurance</a>
+            <a href="#future">Tương lai</a>
+        </div>
+    </nav>
+
+    <header>
+        <div class="wrap">
+            <div class="eyebrow">Invited Paper · Proceedings of the IEEE · Vol. 98, No. 12 · 2010</div>
+            <h1 class="title">Phase Change <span class="gr">Memory</span></h1>
+            <p class="sub">Bộ nhớ điện trở phi bay hơi khai thác tương phản điện trở giữa hai pha <span
+                    class="amor-c">vô định hình</span> và <span class="crys-c">tinh thể</span> của vật liệu
+                chalcogenide. Phân tích toàn diện cơ chế vật liệu, vận hành thiết bị, độ tin cậy và khả năng thu nhỏ.
+            </p>
+            <div class="meta-row">
+                <span class="chip">Tác giả: <b>H.-S. P. Wong, S. Raoux, S. Kim, J. Liang et al.</b></span>
+                <span class="chip">Cơ quan: <b>Stanford · IBM · Intel</b></span>
+                <span class="chip">DOI: <b>10.1109/JPROC.2010.2070050</b></span>
+                <span class="chip">Vật liệu chính: <b>Ge₂Sb₂Te₅ (GST)</b></span>
+            </div>
+
+            <div class="state-demo" id="stateDemo">
+                <div class="half act-a" id="halfA">
+                    <div class="lbl">TRẠNG THÁI RESET</div>
+                    <div class="big amor-c">Vô định hình</div>
+                    <div class="desc">Điện trở <b>cao</b> · vùng lập trình bị nung chảy rồi <b>tôi nguội nhanh</b>
+                        (melt-quench). Biểu diễn logic <span class="mono">"0"</span>.</div>
+                </div>
+                <div class="half" id="halfC">
+                    <div class="lbl">TRẠNG THÁI SET</div>
+                    <div class="big crys-c">Tinh thể</div>
+                    <div class="desc">Điện trở <b>thấp</b> · ủ nhiệt trong khoảng giữa <b>T<sub>crys</sub></b> và
+                        <b>T<sub>melt</sub></b> đủ lâu để kết tinh. Biểu diễn logic <span class="mono">"1"</span>.</div>
+                </div>
+            </div>
+            <p style="font-size:12.5px;color:var(--dim);margin-top:12px" class="mono">↑ Nhấp để chuyển đổi hai pha — đây
+                chính là nguyên lý lưu trữ của PCM.</p>
+        </div>
+    </header>
+
+    <!-- ============ 1. INTRO ============ -->
+    <section id="intro">
+        <div class="wrap reveal">
+            <div class="sec-no">01 — BỐI CẢNH & ĐỘNG LỰC</div>
+            <h2>Vì sao PCM hồi sinh sau 40 năm?</h2>
+            <p class="lead">Ý tưởng dùng chuyển pha vô định hình ↔ tinh thể của chalcogenide cho bộ nhớ điện tử đã có từ
+                thập niên 1960 (Ovshinsky), nhưng chỉ trong 10–15 năm gần thời điểm bài báo, tiến bộ vật liệu và thiết
+                bị mới giúp PCM cạnh tranh được với Flash.</p>
+            <p class="body">Hai động lực chính: <strong>(1) Từ góc nhìn hệ thống</strong> — hiệu năng vi xử lý ngày càng
+                bị giới hạn bởi truy cập bộ nhớ và công suất của hệ thống bộ nhớ; <strong>(2) Sự bùng nổ ý tưởng thiết
+                    bị mới</strong> — phần lớn là phi bay hơi, mở ra cơ hội tái thiết kế toàn bộ hệ thống bộ nhớ và thậm
+                chí thay thế ổ cứng HDD bằng thiết bị bán dẫn.</p>
+            <p class="body">PCM được chọn vì là một trong những công nghệ bộ nhớ mới "trưởng thành" nhất, với đặc tính
+                nằm giữa <span class="hl-c">DRAM</span> và <span class="hl-a">Flash</span>. Cú hích lớn đến từ thành
+                công của <strong>đĩa quang ghi lại</strong> (Blu-ray 100 GB) dùng vật liệu trên đường giả nhị phân
+                GeTe–Sb₂Te₃.</p>
+
+            <div class="grid g4" style="margin-top:30px">
+                <div class="stat reveal">
+                    <div class="num amor-c">~5</div>
+                    <div class="cap">Bậc độ lớn tương phản điện trở giữa hai pha (lý thuyết)</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num crys-c">10¹⁷</div>
+                    <div class="cap">Số bậc khác biệt thời gian đáp ứng kết tinh (10 năm bền vs ns ghi)</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num gold-c">~1 ns</div>
+                    <div class="cap">Tốc độ chuyển mạch đã trình diễn ở thiết bị siêu nhỏ</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num vio-c">10⁹</div>
+                    <div class="cap">Độ bền chu kỳ (endurance) điển hình của PCM</div>
+                </div>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 1 · Số công bố về PCM theo năm (IEEE Xplore)</div>
+                <div class="chart-box"><canvas id="pubChart"></canvas></div>
+                <div class="fcap">Số lượng công bố tăng mạnh trong thập kỷ 2000–2009, phản ánh sự hồi sinh của nghiên
+                    cứu PCM. Dữ liệu lấy từ tìm kiếm Boolean trên IEEE Xplore (Fig. 1 của bài báo).</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 1b. So sánh DRAM / Flash / PCM ============ -->
+    <section>
+        <div class="wrap reveal">
+            <div class="sec-no">01b — ĐỊNH VỊ TRONG PHÂN CẤP BỘ NHỚ</div>
+            <h2>DRAM vs Flash vs PCM</h2>
+            <p class="lead">PCM lấp khoảng trống giữa DRAM nhanh-nhưng-bay-hơi và Flash phi-bay-hơi-nhưng-chậm. Bảng
+                dưới là giá trị <em>điển hình theo bậc độ lớn</em> (nguồn ITRS thời điểm bài báo) — không phải số tốt
+                nhất của từng sản phẩm.</p>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Đặc tính</th>
+                            <th><span class="tag t-dram">DRAM</span></th>
+                            <th><span class="tag t-flash">NAND Flash</span></th>
+                            <th><span class="tag t-pcm">PCM</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Phi bay hơi</td>
+                            <td>Không</td>
+                            <td>Có</td>
+                            <td><strong class="amor-c">Có</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Đơn vị truy cập</td>
+                            <td>Byte (bit-alterable)</td>
+                            <td>Khối / trang</td>
+                            <td><strong>Bit-alterable</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Thời gian đọc</td>
+                            <td>~10 ns</td>
+                            <td>~µs–10 µs</td>
+                            <td>~20–50 ns</td>
+                        </tr>
+                        <tr>
+                            <td>Thời gian ghi</td>
+                            <td>~10 ns</td>
+                            <td>~ms (xóa khối)</td>
+                            <td>~50–500 ns</td>
+                        </tr>
+                        <tr>
+                            <td>Lưu giữ (retention)</td>
+                            <td>~64 ms (cần refresh)</td>
+                            <td>~10 năm</td>
+                            <td><strong class="crys-c">~10 năm</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Độ bền (endurance)</td>
+                            <td>&gt;10¹⁵</td>
+                            <td>~10⁴–10⁵</td>
+                            <td><strong class="gold-c">~10⁹</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Kích thước ô</td>
+                            <td>6–8 F²</td>
+                            <td>4–5 F²</td>
+                            <td>~4–20 F² (do selector)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="note"><b>Điểm mấu chốt:</b> Bộ nhớ "tốt nhất" không phải PCM — mà là <strong>memory cell
+                    selector</strong> (transistor / diode / OTS) đi kèm. Selector chiếm phần lớn diện tích ô và quyết
+                định mật độ thực tế của mảng nhớ.</div>
+        </div>
+    </section>
+
+    <!-- ============ 2. GST mechanism ============ -->
+    <section id="gst">
+        <div class="wrap reveal">
+            <div class="sec-no">02 — CƠ CHẾ VẬT LIỆU GST</div>
+            <h2>Tương phản điện trở của Ge₂Sb₂Te₅</h2>
+            <p class="lead">Hầu hết vật liệu đều có pha vô định hình và tinh thể, nhưng chỉ một tập rất nhỏ hội tụ đủ
+                tính chất để lưu trữ dữ liệu bằng pha. Vật liệu trên đường giả nhị phân <span
+                    class="mono">GeTe–Sb₂Te₃</span> có tương phản quang/điện lớn và chuyển mạch lặp lại được.</p>
+
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(255,107,53,.15)">🔥</span>Pha vô định hình</h3>
+                    <p>Cấu trúc mất trật tự, <strong>điện trở cao</strong>. Dẫn điện theo cơ chế nhảy bậc kích hoạt
+                        nhiệt (Poole–Frenkel) — tuyến tính ở điện áp nhỏ, hàm mũ ở điện áp lớn.</p>
+                    <p>Tạo ra bằng cách nung chảy rồi tôi nguội nhanh → "khóa" trạng thái lỏng vào pha rắn vô định hình.
+                    </p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(45,212,217,.15)">❄️</span>Pha tinh thể</h3>
+                    <p>Trật tự tuần hoàn, <strong>điện trở thấp</strong>. Dẫn điện kiểu bán dẫn pha tạp
+                        (drift-diffusion) → đặc tuyến Ohmic ở điện áp thấp.</p>
+                    <p>Vật liệu chuyển mạch nhanh thường có cấu trúc lập phương đơn / rocksalt với phân bố nguyên tử
+                        ngẫu nhiên — cần ít dịch chuyển nguyên tử.</p>
+                </div>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 4 · Điện trở suất theo nhiệt độ (chu kỳ nung 1 K/s)</div>
+                <div class="chart-box tall"><canvas id="resTemp"></canvas></div>
+                <div class="fcap">Màng mỏng 50 nm ban đầu vô định hình có điện trở cao, <strong>giảm đột ngột</strong>
+                    khi đạt nhiệt độ kết tinh và giữ thấp khi làm nguội. Mỗi vật liệu có nhiệt độ kết tinh khác nhau →
+                    tiêu chí chọn vật liệu. Trục tung là thang log (đơn vị tương đối).</div>
+            </div>
+
+            <div class="note"><b>Mâu thuẫn cốt lõi của thiết kế vật liệu:</b> cần pha vô định hình <strong>rất
+                    bền</strong> ở nhiệt độ vận hành (85 °C cho nhúng, 150 °C cho ô tô — bền 10 năm) nhưng lại kết tinh
+                <strong>cực nhanh</strong> (thang ns) khi ghi. Đây là bài toán tối ưu đa tham số đầy ràng buộc trái
+                ngược.</div>
+        </div>
+    </section>
+
+    <!-- ============ 3. SET / RESET / READ ============ -->
+    <section id="op">
+        <div class="wrap reveal">
+            <div class="sec-no">03 — VẬN HÀNH THIẾT BỊ: SET / RESET / READ</div>
+            <h2>Lập trình bằng xung nhiệt</h2>
+            <p class="lead">Cả ba thao tác đều dùng xung điện điều khiển nhiệt độ. Sự khác biệt nằm ở <strong>biên
+                    độ</strong> và <strong>sườn xuống</strong> của xung.</p>
+
+            <div class="flow reveal">
+                <div class="step">
+                    <div class="k">RESET → "0"</div>
+                    <div class="v amor-c">Nung chảy + tôi nhanh</div><small>Xung lớn, ngắn → nóng quá T<sub>melt</sub>
+                        rồi cắt đột ngột. Tạo vùng vô định hình điện trở cao. <b>Tốn công suất nhất.</b></small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">SET → "1"</div>
+                    <div class="v crys-c">Ủ kết tinh</div><small>Xung trung bình, dài hơn → giữ giữa T<sub>crys</sub> và
+                        T<sub>melt</sub> đủ lâu để kết tinh. <b>Giới hạn tốc độ ghi.</b></small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">READ</div>
+                    <div class="v gold-c">Đọc không phá</div><small>Dòng nhỏ đo điện trở, không đủ làm xáo trộn trạng
+                        thái hiện tại.</small>
+                </div>
+            </div>
+
+            <div class="grid g2" style="margin-top:26px">
+                <div class="figure reveal" style="margin-top:0">
+                    <div class="ftitle">Hình 2(b) · Hồ sơ nhiệt độ của ba xung</div>
+                    <div class="chart-box"><canvas id="pulseChart"></canvas></div>
+                    <div class="fcap">RESET đạt T<sub>melt</sub> rồi tôi nguội nhanh; SET giữ ở vùng kết tinh lâu hơn;
+                        READ chỉ hâm nhẹ. Đây là sơ đồ định tính theo Fig. 2(b).</div>
+                </div>
+                <div class="figure reveal" style="margin-top:0">
+                    <div class="ftitle">Hình 3 · Đặc tuyến I–V & Threshold Switching</div>
+                    <div class="chart-box"><canvas id="ivChart"></canvas></div>
+                    <div class="fcap">Trạng thái RESET giữ điện trở cao dưới V<sub>th</sub>, rồi <strong>chuyển mạch
+                            ngưỡng</strong> tại V<sub>th</sub> (điện trở vi phân âm) về trạng thái dẫn. Trạng thái tinh
+                        thể gần Ohmic.</div>
+                </div>
+            </div>
+
+            <h2 style="margin-top:46px;font-size:26px">Threshold Switching — chìa khóa của SET</h2>
+            <p class="body">Khi PCM ở trạng thái RESET, điện trở quá cao để dòng đủ lớn chạy qua tạo nhiệt Joule kết
+                tinh. <strong>Chuyển mạch ngưỡng điện tử</strong> (electronic threshold switching) hạ điện trở của pha
+                vô định hình xuống "điện trở động" khi điện trường vượt ngưỡng (cỡ 10–100 V/µm, tương ứng V<sub>th</sub>
+                ≈ 1–2 V), cho phép dòng chảy qua để nung kết tinh.</p>
+            <div class="grid g4" style="margin-top:8px">
+                <div class="card reveal">
+                    <h3 style="font-size:14px">⚡ Mô hình bất ổn nhiệt</h3>
+                    <p>Chạy trốn nhiệt do nung Joule. Nhưng tốc độ chuyển mạch nhanh hơn hằng số thời gian nhiệt → ít
+                        được ủng hộ.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:14px">🔋 Mô hình điện tử (1)</h3>
+                    <p>Sinh hạt tải mạnh do điện trường cao + mật độ hạt tải lớn.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:14px">📈 Mô hình điện tử (2)</h3>
+                    <p>Electron thu năng lượng trong điện trường cao → bất ổn dòng-áp (Ielmini).</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:14px">💎 Mô hình kết tinh</h3>
+                    <p>Mầm tinh thể được điện trường hỗ trợ; thuận nghịch nhờ phôi tinh thể chưa hoàn thiện tan ra.</p>
+                </div>
+            </div>
+            <p class="body" style="margin-top:12px">Cơ chế thực vẫn còn tranh luận; có thể cần <strong>kết hợp nhiều mô
+                    hình</strong> tùy vật liệu. Quan trọng: nếu cắt xung nhanh, chuyển mạch ngưỡng <em>thuận nghịch</em>
+                — ô trở lại pha vô định hình điện trở cao mà không "memory switching".</p>
+
+            <div class="note"><b>Resistance drift:</b> Sau khi tái-vô-định-hình, vật liệu giãn cấu trúc làm điện trở
+                tăng theo định luật lũy thừa <span class="mono">R = R₀·(t/t₀)<sup>ν</sup></span>, với ν ≈ 0,1 và phụ
+                thuộc nhiệt độ. Drift làm tăng tỉ số on/off (tốt cho 1 bit) nhưng là <strong>mối lo lớn cho MLC</strong>
+                vì các mức điện trở dịch chuyển theo thời gian.</div>
+        </div>
+    </section>
+
+    <!-- ============ 4. MATERIAL PROPERTIES ============ -->
+    <section id="mat">
+        <div class="wrap reveal">
+            <div class="sec-no">04 — TÍNH CHẤT VẬT LIỆU</div>
+            <h2>Tính chất nhiệt quyết định dòng lập trình</h2>
+            <p class="lead">Phân bố không gian của <strong>điện trở nhiệt</strong> là yếu tố chính quyết định dòng lập
+                trình PCM. Điện cực (thường TiN) là nguồn tản nhiệt chính.</p>
+
+            <div class="grid g3" style="margin-top:8px">
+                <div class="stat reveal">
+                    <div class="num" style="font-size:24px">0,14–0,29</div>
+                    <div class="cap mono">k (W/m·K) — pha vô định hình GST</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num" style="font-size:24px">0,28–0,55</div>
+                    <div class="cap mono">k (W/m·K) — pha rocksalt</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num" style="font-size:24px">0,83–1,76</div>
+                    <div class="cap mono">k (W/m·K) — pha lục giác (hexagonal)</div>
+                </div>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 8 · Độ dẫn nhiệt GST theo nhiệt độ & pha</div>
+                <div class="chart-box"><canvas id="thermChart"></canvas></div>
+                <div class="fcap">Độ dẫn nhiệt tăng theo pha (vô định hình → rocksalt → lục giác). Quy tắc
+                    Wiedemann–Franz–Lorenz cải biên dự đoán đóng góp electron tăng dần, đạt ~1 W/m·K gần nhiệt độ nóng
+                    chảy. Vùng giá trị tham khảo theo nghiên cứu trong bài.</div>
+            </div>
+
+            <div class="grid g2" style="margin-top:24px">
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(167,139,250,.15)">🧪</span>Tham số then chốt khác</h3>
+                    <p>• <b>Nhiệt độ nóng chảy</b> 500–700 °C → quyết định công suất tái-vô-định-hình.</p>
+                    <p>• <b>Data retention</b> ~ năng lượng kích hoạt kết tinh; mô tả bằng mô hình percolation (giải
+                        thích bản chất ngẫu nhiên của mất dữ liệu).</p>
+                    <p>• <b>Pha tạp O / N</b> cải thiện retention nhưng làm chậm kết tinh.</p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(45,212,217,.15)">🔬</span>Phương pháp đo dẫn nhiệt màng
+                        mỏng</h3>
+                    <p>• Phương pháp <b>3ω</b></p>
+                    <p>• <b>TTR</b> — phản xạ nhiệt thời gian nano-giây</p>
+                    <p>• <b>TDTR</b> — phản xạ nhiệt miền thời gian pico-giây</p>
+                    <p style="margin-top:8px;color:var(--dim)">TBR (điện trở biên giới nhiệt) GST/TiN giảm từ ~26 → 18
+                        m²K/GW khi 27→325 °C — tương đương ~500 nm TiN.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 5. DEVICE & SCALING ============ -->
+    <section id="device">
+        <div class="wrap reveal">
+            <div class="sec-no">05 — THIẾT KẾ THIẾT BỊ & THU NHỎ DÒNG RESET</div>
+            <h2>Cuộc đua giảm dòng RESET</h2>
+            <p class="lead">Dòng lập trình lớn là rào cản lớn nhất của PCM. Chiến lược: <strong>giảm diện tích tiếp
+                    xúc</strong> điện cực đáy (BEC)/GST để tăng điện trở nhiệt, và <strong>tối ưu môi trường
+                    nhiệt</strong>.</p>
+
+            <!-- Mushroom cell SVG -->
+            <div class="svg-frame reveal">
+                <div class="ftitle" style="color:var(--crys)">Hình 2(a) · Ô "mushroom" — sơ đồ mặt cắt</div>
+                <svg viewBox="0 0 700 320" style="width:100%;height:auto;margin-top:10px">
+                    <defs>
+                        <linearGradient id="hot" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#FF6B35" />
+                            <stop offset="1" stop-color="#FF3B30" />
+                        </linearGradient>
+                        <radialGradient id="amorR" cx="50%" cy="100%" r="70%">
+                            <stop offset="0" stop-color="#FF6B35" stop-opacity=".9" />
+                            <stop offset="1" stop-color="#FF6B35" stop-opacity=".15" />
+                        </radialGradient>
+                    </defs>
+                    <!-- top electrode -->
+                    <rect x="120" y="40" width="460" height="44" rx="6" fill="#2A3142" stroke="var(--line2)" />
+                    <text x="350" y="68" fill="#cfd6e4" font-size="14" text-anchor="middle"
+                        font-family="JetBrains Mono">Top Electrode (TEC)</text>
+                    <!-- phase change material -->
+                    <rect x="120" y="84" width="460" height="120" fill="#1A2030" stroke="var(--line2)" />
+                    <text x="500" y="150" fill="var(--crys)" font-size="13" text-anchor="middle"
+                        font-family="JetBrains Mono">GST (tinh thể)</text>
+                    <!-- amorphous mushroom dome -->
+                    <path d="M260 204 a90 90 0 0 1 180 0 Z" fill="url(#amorR)" />
+                    <path d="M260 204 a90 90 0 0 1 180 0" fill="none" stroke="var(--amor)" stroke-width="2"
+                        stroke-dasharray="5 4" />
+                    <text x="350" y="178" fill="#fff" font-size="13" text-anchor="middle"
+                        font-family="JetBrains Mono">vùng vô định hình</text>
+                    <text x="350" y="195" fill="#ffd9c9" font-size="11" text-anchor="middle"
+                        font-family="JetBrains Mono">(programmed region)</text>
+                    <!-- insulator -->
+                    <rect x="120" y="204" width="460" height="60" fill="#10141d" stroke="var(--line2)" />
+                    <text x="200" y="240" fill="var(--muted)" font-size="12" text-anchor="middle"
+                        font-family="JetBrains Mono">Insulator</text>
+                    <text x="510" y="240" fill="var(--muted)" font-size="12" text-anchor="middle"
+                        font-family="JetBrains Mono">Insulator</text>
+                    <!-- heater -->
+                    <rect x="335" y="204" width="30" height="60" fill="url(#hot)" />
+                    <text x="350" y="290" fill="var(--amor)" font-size="12" text-anchor="middle"
+                        font-family="JetBrains Mono">Heater (BEC)</text>
+                    <!-- bottom electrode -->
+                    <rect x="120" y="264" width="460" height="34" rx="6" fill="#2A3142" stroke="var(--line2)" />
+                    <text x="350" y="286" fill="#cfd6e4" font-size="13" text-anchor="middle"
+                        font-family="JetBrains Mono">Bottom Electrode</text>
+                    <!-- current arrows -->
+                    <line x1="350" y1="20" x2="350" y2="40" stroke="var(--crys)" stroke-width="2" />
+                    <polygon points="350,42 345,32 355,32" fill="var(--crys)" />
+                    <text x="380" y="28" fill="var(--crys)" font-size="12" font-family="JetBrains Mono">I</text>
+                </svg>
+                <div class="legend">
+                    <span><i style="background:var(--amor)"></i>Vùng vô định hình (programmed)</span>
+                    <span><i style="background:linear-gradient(var(--amor),var(--amor2))"></i>Heater nung Joule</span>
+                    <span><i style="background:#1A2030;border:1px solid var(--line2)"></i>GST tinh thể</span>
+                </div>
+                <div class="fcap">Dòng điện tập trung (current crowding) tại tiếp xúc heater→GST tạo "nấm" vô định hình.
+                    Vùng vô định hình nối tiếp với phần tinh thể → quyết định điện trở ô giữa TEC và BEC.</div>
+            </div>
+
+            <h2 style="margin-top:44px;font-size:25px">Tiến hóa cấu trúc ô để thu nhỏ diện tích tiếp xúc</h2>
+            <div class="tbl-wrap reveal">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cấu trúc ô</th>
+                            <th>Công nghệ</th>
+                            <th>Dòng RESET</th>
+                            <th>Đặc điểm</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Edge-contact</td>
+                            <td>0,24 µm</td>
+                            <td>~200 µA</td>
+                            <td>Dòng rất thấp nhưng chiếm diện tích lớn (lateral)</td>
+                        </tr>
+                        <tr>
+                            <td>µTrench</td>
+                            <td>90 nm</td>
+                            <td>~400 µA</td>
+                            <td>Tiếp xúc 400 nm² (bề dày heater × bề rộng trench)</td>
+                        </tr>
+                        <tr>
+                            <td>Cross-spacer</td>
+                            <td>180 nm</td>
+                            <td><strong class="crys-c">~80 µA</strong></td>
+                            <td>Litho-independent hoàn toàn, ô 500 nm²</td>
+                        </tr>
+                        <tr>
+                            <td>Wall (tự căn)</td>
+                            <td>45 nm</td>
+                            <td>~200 µA</td>
+                            <td>Giảm 1 mask, lắng GST trên bề mặt phẳng</td>
+                        </tr>
+                        <tr>
+                            <td>Pore</td>
+                            <td>40 nm Ø</td>
+                            <td>&lt;250 µA</td>
+                            <td>Đường kính lỗ định nghĩa bằng keyhole</td>
+                        </tr>
+                        <tr>
+                            <td>Ring contact</td>
+                            <td>90 nm</td>
+                            <td>~450 µA</td>
+                            <td>Dòng chạy theo chu vi → phụ thuộc tuyến tính litho</td>
+                        </tr>
+                        <tr>
+                            <td>Confined (CVD)</td>
+                            <td>45 nm</td>
+                            <td>~260 µA</td>
+                            <td>Cách ly nhiệt; giảm ~65% dù không giảm tiếp xúc</td>
+                        </tr>
+                        <tr>
+                            <td>Dash confined</td>
+                            <td>sub-20 nm</td>
+                            <td><strong class="amor-c">~160 µA</strong></td>
+                            <td>7,5 nm rộng × 30 nm sâu, self-aligned CVD + double-cut</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 9 · Dòng RESET theo đường kính tiếp xúc tương đương</div>
+                <div class="chart-box tall"><canvas id="resetChart"></canvas></div>
+                <div class="fcap">Dòng RESET tỉ lệ với <strong>diện tích tiếp xúc hiệu dụng</strong>. Cần mật độ dòng
+                    không đổi ~40 MA/cm² để lập trình ô trung bình; ô tối ưu kỹ lưỡng có thể chỉ cần ~10 MA/cm². Cả hai
+                    trục log. Đường minh họa xu hướng tuyến tính theo bài báo.</div>
+            </div>
+
+            <div class="note"><b>Thiết kế nhiệt:</b> TBR (điện trở biên giới nhiệt) ép một hồ sơ nhiệt độ giảm gradient
+                ngang, tạo vùng vô định hình bao trọn điện cực đáy → cho dòng RESET tối thiểu. Mô hình compact RC cho
+                biểu thức then chốt <span class="mono">I<sub>reset</sub> ∝ (R<sub>e,eff</sub> ·
+                    R<sub>th,eff</sub>)<sup>−1/2</sup></span>. Khi thiết bị xuống cỡ quãng đường tự do trung bình của
+                phonon/electron, cần giải phương trình Boltzmann để mô tả vận tải đạn đạo.</div>
+        </div>
+    </section>
+
+    <!-- ============ 6. MLC & 3D ============ -->
+    <section id="mlc">
+        <div class="wrap reveal">
+            <div class="sec-no">06 — MULTI-LEVEL CELL & TÍCH HỢP 3D</div>
+            <h2>Lưu nhiều bit trên một ô</h2>
+            <p class="lead">Hai cách tăng dung lượng/diện tích: <strong>(1) MLC</strong> — mỗi ô lưu &gt;1 bit;
+                <strong>(2) Đa lớp 3D</strong> — xếp chồng nhiều lớp ô chia sẻ mạch địa chỉ/đọc. Theo Fig. 12, lợi ích
+                kinh tế của MLC lớn hơn đa lớp.</p>
+
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(255,107,53,.15)">⬛</span>Vì sao MLC khả thi?</h3>
+                    <p>• Tương phản điện trở &gt; 2–3 bậc → đủ chỗ "nhồi" các mức trung gian.</p>
+                    <p>• Có thể điều khiển kích thước đường dẫn ít trở nhất trong ô để truy cập các mức điện trở trung
+                        gian.</p>
+                    <p>• Bằng sáng chế Ovshinsky 1995 đã đề cập khả năng lưu mức trung gian.</p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(45,212,217,.15)">🎚️</span>Cách tạo mức trung gian</h3>
+                    <p>• Pha tạp N vào GST → đường R–T thoải hơn (mượt theo nhiệt).</p>
+                    <p>• Xếp chồng nhiều lớp chalcogenide có tính điện-nhiệt khác nhau (GST/Si-GST/W; GST/Sb₂Te₃;
+                        trilayer SST/TiN).</p>
+                    <p>• <b>Iterative programming</b> (read–verify–write) trên ô mushroom thường: đạt tới <strong
+                            class="amor-c">16 mức = 4 bit/ô</strong>.</p>
+                </div>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 16 · Đường cong R<sub>cell</sub> – I<sub>pulse</sub> (ô mushroom)</div>
+                <div class="chart-box tall"><canvas id="rcellChart"></canvas></div>
+                <div class="fcap">Sau xung khởi tạo RESET đầy đủ: dòng 0–400 µA <em>ủ</em> vùng vô định hình → điện trở
+                    giảm (nhánh trái); dòng 500–1500 µA <em>nung chảy</em> thể tích tới hạn → điện trở tăng (nhánh
+                    phải). Đáy chữ U là điểm R<sub>cell</sub> nhỏ nhất. Đây là cơ sở để lập trình nhiều mức.</div>
+            </div>
+
+            <div class="grid g3" style="margin-top:24px">
+                <div class="stat reveal">
+                    <div class="num amor-c">4 bit</div>
+                    <div class="cap">16 mức/ô — trình diễn MLC tiên tiến nhất trong các bộ nhớ mới (thời điểm bài báo)
+                    </div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num crys-c">3 chu kỳ</div>
+                    <div class="cap">Trung bình số vòng iterative programming để đạt 16 mức tách biệt (100 ô)</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num gold-c">256 Mb</div>
+                    <div class="cap">Mảng PCM chọn-BJT, 2 bit/ô: ghi 3,5 MB/s, đọc 120 ns</div>
+                </div>
+            </div>
+
+            <h2 style="margin-top:44px;font-size:25px">Cross-point 3D — tầm nhìn mật độ cao</h2>
+            <p class="body">Kiến trúc cross-point: ô nhớ + selector trong footprint <strong>4 F²</strong>, xếp chồng
+                theo chiều thứ ba. Selector cần footprint 4 F² theo pitch bitline/wordline, tỉ số on/off lớn, và dòng on
+                đủ lập trình (dòng RESET với PCM).</p>
+            <p class="body">Hai trình diễn đáng chú ý: <strong>Sasago et al.</strong> dùng diode poly-Si 4 F² (dòng
+                &gt;8 MA/cm², on/off &gt;10⁴); <strong>Kau et al.</strong> dùng <span class="hl-c">OTS (Ovonic Threshold
+                    Switch)</span> làm selector trong cross-point xếp chồng. Tuy vậy, tới thời điểm bài báo
+                <em>chưa</em> có trình diễn ô PCM xếp chồng 3D thực sự.</p>
+        </div>
+    </section>
+
+    <!-- ============ 7. RELIABILITY ============ -->
+    <section id="rel">
+        <div class="wrap reveal">
+            <div class="sec-no">07 — RETENTION & ENDURANCE (ĐỘ TIN CẬY)</div>
+            <h2>Hai chế độ hỏng & nhiễu nhiệt</h2>
+            <p class="lead">Khi tích hợp hàng tỉ ô, độ tin cậy của ô tệ nhất quyết định năng suất, mật độ và tốc độ
+                chip.</p>
+
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(255,107,53,.15)">⭕</span>Stuck-open (kẹt hở)</h3>
+                    <p>Chủ yếu do <strong>hình thành lỗ rỗng (void)</strong> tại biên giới điện cực đáy. Vật liệu trên
+                        đường GeTe–Sb₂Te₃ tăng <b>5–8% mật độ khối</b> khi kết tinh → ứng suất → void sau nhiều chu kỳ.
+                    </p>
+                    <p class="hl-c">Pha tạp → hạt mịn hơn, ít void hơn → cải thiện endurance.</p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(167,139,250,.15)">⏺️</span>Stuck-close (kẹt đóng)</h3>
+                    <p>Thường do <strong>phân tách nguyên tố</strong> khi cycling. Quan sát thấy <b>Sb làm giàu</b> tại
+                        điện cực đáy → vùng đó có nhiệt độ kết tinh thấp hơn → mất dữ liệu.</p>
+                    <p>Giao diện GST/Ti bị liên khuếch tán nghiêm trọng → nên dùng <b>GST/TiN</b>.</p>
+                </div>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 22 · Endurance: GST thường vs pha tạp (số void theo chu kỳ)</div>
+                <div class="chart-box"><canvas id="enduranceChart"></canvas></div>
+                <div class="fcap">GST không pha tạp đã hình thành void lớn sau ~10 nghìn chu kỳ; GST pha tạp
+                    <strong>không thấy void</strong> ngay cả sau 100 triệu chu kỳ. Minh họa định tính theo ảnh TEM trong
+                    bài.</div>
+            </div>
+
+            <div class="card reveal" style="margin-top:24px">
+                <h3><span class="ic" style="background:rgba(245,182,66,.15)">🌡️</span>Nhiễu nhiệt (Thermal disturbance)
+                </h3>
+                <p class="body" style="margin:8px 0">Do PCM cố ý dùng nhiệt để lập trình, các ô lân cận bị nung khi
+                    RESET ô được chọn → có thể kết tinh một phần → <strong>hỏng retention</strong>. Nhiễu nhiệt còn đẩy
+                    nhanh resistance drift (drift phụ thuộc nhiệt).</p>
+                <p class="body" style="margin:8px 0"><b>Scaling đẳng hướng</b> (mọi chiều co cùng hệ số): nhiễu nhiệt co
+                    theo cùng tỉ lệ → không tốt cũng không xấu hơn. Nhưng nếu co khoảng cách giữa ô <em>mạnh hơn</em> để
+                    tăng mật độ → nhiễu nhiệt trầm trọng hơn. Vì vậy mọi tối ưu scaling phải đánh giá kỹ nhiễu nhiệt.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 8. SCALING TO nm ============ -->
+    <section>
+        <div class="wrap reveal">
+            <div class="sec-no">08 — THU NHỎ TỚI CỠ NANOMET</div>
+            <h2>PCM scale tới đâu?</h2>
+            <p class="lead">Dưới ~10 nm, nhiều tính chất phụ thuộc kích thước: nhiệt độ & thời gian kết tinh, nhiệt độ
+                nóng chảy, điện trở, tính quang/nhiệt. Vai trò của <strong>giao diện</strong> tăng vọt.</p>
+            <div class="grid g3">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Màng siêu mỏng (ATE cell)</h3>
+                    <p>V<sub>th</sub> tăng tuyến tính theo bề dày GST1 (~41 mV/nm, có offset khác 0). Nhiệt độ kết tinh
+                        tăng khi màng mỏng hơn. Resistance drift <b>không</b> phụ thuộc bề dày.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Dây nano (nanowire)</h3>
+                    <p>Tổng hợp VLS, Ø 20–226 nm. Dây nhỏ hơn → thời gian/nhiệt độ kết tinh & năng lượng kích hoạt
+                        <b>giảm</b> (nucleation dị thể tại bề mặt). E<sub>a</sub> giảm từ 2,34 eV (200 nm) xuống 1,98 eV
+                        (30 nm).</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Hạt nano / PCB cell</h3>
+                    <p>GeTe nano kết tinh được tới <b>1,8 nm</b> (~2–3 lần hằng số mạng) — gần giới hạn scaling tuyệt
+                        đối. Cầu PCB (PCB cell) lý tưởng để khảo sát scaling điện.</p>
+                </div>
+            </div>
+            <div class="note"><b>Tin tốt cho scaling:</b> hạt nano nhỏ thường có nhiệt độ kết tinh <em>tăng</em> (bền vô
+                định hình hơn) và nhiệt độ nóng chảy <em>giảm</em> (cần ít công suất melt-quench) — cả hai đều có lợi
+                cho PCM. Sb tinh khiết, vốn luôn tinh thể ở dạng khối, đã được làm thành thiết bị hoạt động ở nhiệt độ
+                phòng chỉ bằng cách giảm bề dày màng xuống 4 nm.</div>
+        </div>
+    </section>
+
+    <!-- ============ 9. FUTURE ============ -->
+    <section id="future">
+        <div class="wrap reveal">
+            <div class="sec-no">09 — TƯƠNG LAI & KẾT LUẬN</div>
+            <h2>Điều gì còn chặn đường PCM?</h2>
+            <p class="lead">PCM đã đạt cột mốc: sản phẩm 90 nm thay thế NOR, trình diễn công nghệ 45 nm. Vật liệu có thể
+                scale tới 2–5 nm cả ba chiều mà vẫn giữ tính chuyển pha.</p>
+            <div class="flow reveal">
+                <div class="step">
+                    <div class="k">CẦN CẢI THIỆN</div>
+                    <div class="v">Endurance & tốc độ</div><small>Cần tăng vài bậc độ lớn endurance + chuyển mạch nhanh
+                        hơn để mở ra ứng dụng kiểu DRAM.</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">CẦN CẢI THIỆN</div>
+                    <div class="v">Mật độ</div><small>Tăng mạnh mật độ để cạnh tranh NAND & HDD cho lưu trữ phi bay hơi
+                        dung lượng cao.</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">RÀO CẢN LỚN NHẤT</div>
+                    <div class="v amor-c">Memory cell selector</div><small>Không phải bản thân PCM — mà là selector
+                        (transistor/diode/OTS) chiếm phần lớn diện tích & khó đạt đặc tả.</small>
+                </div>
+            </div>
+            <p class="body" style="margin-top:22px">Hướng nghiên cứu mở: điện cực composite + giao diện kỹ thuật nano để
+                vượt quy tắc WFL giao diện và điều khiển chính xác hồ sơ nhiệt; hiểu rõ vận tải electron–phonon kết hợp
+                tại giao diện; hiệu ứng nhiệt điện (Seebeck, Thomson) để định hình phân bố sinh nhiệt.</p>
+            <p class="body"><strong>Kết luận của nhóm tác giả:</strong> PCM đã đủ chín để triển khai trong hệ thống
+                thực, mở ra cơ hội tái kiến trúc cách dùng bộ nhớ & lưu trữ nhằm tăng hiệu quả năng lượng.</p>
+        </div>
+    </section>
+
+    <!-- ============ TÓM TẮT 4 TRỌNG TÂM ============ -->
+    <section style="border-bottom:none">
+        <div class="wrap reveal">
+            <div class="sec-no">★ — TÓM TẮT 4 TRỌNG TÂM (theo yêu cầu)</div>
+            <h2>Bốn điểm cần nhớ</h2>
+            <div class="grid g2" style="margin-top:24px">
+                <div class="card reveal" style="border-color:rgba(45,212,217,.3)">
+                    <h3><span class="ic" style="background:rgba(45,212,217,.15)">①</span>Cơ chế GST</h3>
+                    <p style="color:#C9D0DE">Khai thác tương phản điện trở (tới ~5 bậc lý thuyết, ~2 bậc thực tế) giữa
+                        pha vô định hình (R cao) và tinh thể (R thấp) của Ge₂Sb₂Te₅ trên đường GeTe–Sb₂Te₃. Threshold
+                        switching là chìa khóa cho phép dòng đủ lớn để kết tinh.</p>
+                </div>
+                <div class="card reveal" style="border-color:rgba(255,107,53,.3)">
+                    <h3><span class="ic" style="background:rgba(255,107,53,.15)">②</span>SET / RESET</h3>
+                    <p style="color:#C9D0DE">RESET = nung chảy + tôi nhanh → vô định hình (tốn công suất nhất). SET = ủ
+                        giữa T<sub>crys</sub>–T<sub>melt</sub> → kết tinh (giới hạn tốc độ ghi). READ = dòng nhỏ không
+                        phá. Dòng RESET ∝ diện tích tiếp xúc; mật độ dòng ~40 MA/cm².</p>
+                </div>
+                <div class="card reveal" style="border-color:rgba(245,182,66,.3)">
+                    <h3><span class="ic" style="background:rgba(245,182,66,.15)">③</span>Retention & Endurance</h3>
+                    <p style="color:#C9D0DE">Retention ~10 năm @85 °C (mô hình percolation). Endurance ~10⁹ chu kỳ; hai
+                        chế độ hỏng: stuck-open (void do giãn nở 5–8%) & stuck-close (làm giàu Sb). Pha tạp + giao diện
+                        GST/TiN cải thiện đáng kể. Nhiễu nhiệt là mối lo scaling.</p>
+                </div>
+                <div class="card reveal" style="border-color:rgba(167,139,250,.3)">
+                    <h3><span class="ic" style="background:rgba(167,139,250,.15)">④</span>Multi-Level Cell</h3>
+                    <p style="color:#C9D0DE">Đạt 16 mức = 4 bit/ô (tiên tiến nhất trong bộ nhớ mới khi đó) nhờ iterative
+                        programming (~3 chu kỳ read-verify-write). Đường R<sub>cell</sub>–I<sub>pulse</sub> hình chữ U
+                        điều khiển mức. <b>Thách thức:</b> resistance drift (ν≈0,1) làm dịch mức theo thời gian.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="wrap">
+            <div style="font-family:'Space Grotesk';font-size:16px;color:var(--text);font-weight:600">Wong, H.-S. P. et
+                al. — "Phase Change Memory"</div>
+            <div>Proceedings of the IEEE, Vol. 98, No. 12, pp. 2201–2227, December 2010 · DOI:
+                10.1109/JPROC.2010.2070050</div>
+            <div style="color:var(--dim);margin-top:6px">Trang phân tích phục vụ học tập · Mọi số liệu/biểu đồ tái dựng
+                từ nội dung và hình minh họa của bài báo gốc. Một số biểu đồ là minh họa định tính theo hình trong bài
+                (Fig. 1–31) và có thể khác giá trị tuyệt đối.</div>
+        </div>
+    </footer>
+
+    <script>
+        // progress + reveal
+        const prog = document.getElementById('prog');
+        addEventListener('scroll', () => { const h = document.documentElement; prog.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%' });
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in') }), { threshold: .12 });
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+        // hero state toggle
+        const hA = document.getElementById('halfA'), hC = document.getElementById('halfC');
+        function setState(a) { hA.classList.toggle('act-a', a); hC.classList.toggle('act-c', !a) }
+        hA.onclick = () => setState(true); hC.onclick = () => setState(false);
+
+        // ---- Chart.js global theme ----
+        Chart.defaults.color = '#8B95AB';
+        Chart.defaults.font.family = "'JetBrains Mono', monospace";
+        Chart.defaults.font.size = 11;
+        const grid = { color: 'rgba(255,255,255,.06)' };
+        const AMOR = '#FF6B35', CRYS = '#2DD4D9', GOLD = '#F5B642', VIO = '#A78BFA', GREEN = '#4ADE80';
+
+        // 1. publications
+        new Chart(pubChart, {
+            type: 'line', data: {
+                labels: ['2000', '2001', '2002', '2003', '2004', '2005', '2006', '2007', '2008', '2009'],
+                datasets: [{ data: [58, 46, 75, 60, 90, 100, 135, 168, 200, 180], borderColor: AMOR, backgroundColor: 'rgba(255,107,53,.12)', fill: true, tension: .35, pointBackgroundColor: AMOR, pointRadius: 4, borderWidth: 2.5 }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { x: { grid }, y: { grid, title: { display: true, text: 'Số công bố' } } } }
+        });
+
+        // 4. resistivity vs temperature (log) — qualitative curves
+        function dropCurve(start, end, Tc, sharp) { const a = []; for (let T = 25; T <= 400; T += 8) { let v; if (T < Tc) v = start; else v = end + (start - end) * Math.exp(-(T - Tc) / sharp); a.push({ x: T, y: v }); } return a; }
+        new Chart(resTemp, {
+            type: 'line', data: {
+                datasets: [
+                    { label: 'N-GST', data: dropCurve(1e4, 1e-2, 210, 10), borderColor: VIO, tension: .2, pointRadius: 0, borderWidth: 2 },
+                    { label: 'GST', data: dropCurve(3e3, 8e-3, 150, 8), borderColor: AMOR, tension: .2, pointRadius: 0, borderWidth: 2 },
+                    { label: 'AIST', data: dropCurve(8e2, 5e-3, 170, 8), borderColor: CRYS, tension: .2, pointRadius: 0, borderWidth: 2 },
+                    { label: 'GeSb', data: dropCurve(2e2, 4e-3, 250, 10), borderColor: GOLD, tension: .2, pointRadius: 0, borderWidth: 2 },
+                    { label: 'Sb₂Te', data: dropCurve(2, 3e-4, 90, 7), borderColor: GREEN, tension: .2, pointRadius: 0, borderWidth: 2 },
+                ]
+            }, options: {
+                plugins: { legend: { position: 'top' } }, scales: {
+                    x: { type: 'linear', grid, title: { display: true, text: 'Nhiệt độ T (°C)' }, min: 25, max: 400 },
+                    y: { type: 'logarithmic', grid, title: { display: true, text: 'Điện trở suất R (Ω·cm, tương đối)' } }
+                }
+            }
+        });
+
+        // 2b. pulse temperature profile
+        function pulse(peak, heatEnd, cool) { const a = []; for (let t = 0; t <= 100; t += 2) { let v = 25; if (t < 10) v = 25 + (peak - 25) * (t / 10); else if (t < heatEnd) v = peak; else v = Math.max(25, peak * Math.exp(-(t - heatEnd) / cool) + 25 * (1 - Math.exp(-(t - heatEnd) / cool))); a.push({ x: t, y: v }); } return a; }
+        new Chart(pulseChart, {
+            type: 'line', data: {
+                datasets: [
+                    { label: 'RESET', data: pulse(640, 22, 4), borderColor: AMOR, tension: .1, pointRadius: 0, borderWidth: 2.5 },
+                    { label: 'SET', data: pulse(350, 60, 18), borderColor: CRYS, tension: .1, pointRadius: 0, borderWidth: 2.5 },
+                    { label: 'READ', data: pulse(120, 55, 12), borderColor: GOLD, tension: .1, pointRadius: 0, borderWidth: 2, borderDash: [5, 4] },
+                ]
+            }, options: {
+                plugins: { legend: { position: 'top' }, annotation: false }, scales: {
+                    x: { type: 'linear', grid, title: { display: true, text: 'Thời gian (tương đối)' } },
+                    y: {
+                        grid, title: { display: true, text: 'Nhiệt độ (°C)' },
+                        afterBuildTicks: a => { a.ticks = [{ value: 25 }, { value: 120 }, { value: 350 }, { value: 640 }] }
+                    }
+                }
+            }
+        });
+
+        // 3. I-V
+        function ivAmor() {
+            const a = []; for (let V = 0; V <= 0.65; V += 0.03)a.push({ x: V, y: 0.002 * Math.exp(V * 6) });
+            a.push({ x: 0.66, y: 0.05 }); a.push({ x: 0.55, y: 0.55 });
+            for (let V = 0.6; V <= 1.5; V += 0.05)a.push({ x: V, y: 0.55 + (V - 0.6) * 1.0 }); return a;
+        }
+        function ivCrys() { const a = []; for (let V = 0; V <= 1.5; V += 0.05)a.push({ x: V, y: V * 0.95 + 0.02 * Math.exp(V * 1.2) }); return a; }
+        new Chart(ivChart, {
+            type: 'scatter', showLine: true, data: {
+                datasets: [
+                    { label: 'Vô định hình (RESET)', data: ivAmor(), borderColor: AMOR, backgroundColor: AMOR, tension: .05, pointRadius: 0, borderWidth: 2.5 },
+                    { label: 'Tinh thể (SET)', data: ivCrys(), borderColor: CRYS, backgroundColor: CRYS, tension: .05, pointRadius: 0, borderWidth: 2.5 },
+                ]
+            }, options: {
+                plugins: { legend: { position: 'top' } }, scales: {
+                    x: { type: 'linear', grid, title: { display: true, text: 'Điện áp (V)' }, min: 0, max: 1.5 },
+                    y: { grid, title: { display: true, text: 'Dòng (mA)' }, min: 0, max: 1.6 }
+                }
+            }
+        });
+
+        // 8. thermal conductivity vs T (phases)
+        new Chart(thermChart, {
+            type: 'scatter', showLine: true, data: {
+                datasets: [
+                    { label: 'Vô định hình', data: [{ x: 25, y: .2 }, { x: 100, y: .22 }, { x: 140, y: .25 }], borderColor: CRYS, backgroundColor: CRYS, pointRadius: 4, borderWidth: 2 },
+                    { label: 'Rocksalt (fcc)', data: [{ x: 150, y: .4 }, { x: 200, y: .5 }, { x: 250, y: .62 }, { x: 300, y: .78 }, { x: 325, y: .85 }], borderColor: GOLD, backgroundColor: GOLD, pointRadius: 4, borderWidth: 2 },
+                    { label: 'Lục giác (hex)', data: [{ x: 350, y: 1.1 }, { x: 380, y: 1.3 }, { x: 400, y: 1.5 }], borderColor: AMOR, backgroundColor: AMOR, pointRadius: 4, borderWidth: 2 },
+                    { label: 'WFL (electron, dự đoán)', data: [{ x: 150, y: .35 }, { x: 300, y: .7 }, { x: 500, y: .95 }, { x: 600, y: 1.0 }], borderColor: VIO, borderDash: [6, 4], pointRadius: 0, borderWidth: 2 },
+                ]
+            }, options: {
+                plugins: { legend: { position: 'top' } }, scales: {
+                    x: { type: 'linear', grid, title: { display: true, text: 'Nhiệt độ (°C)' }, min: 0, max: 620 },
+                    y: { grid, title: { display: true, text: 'Độ dẫn nhiệt k (W/m·K)' }, min: 0, max: 1.6 }
+                }
+            }
+        });
+
+        // 9. reset current vs contact diameter (log-log)
+        function rc(dens) { const a = []; for (let d = 10; d <= 120; d += 10) { const A = Math.PI * (d / 2) ** 2 * 1e-14; const I = dens * 1e6 * A * 1e6; a.push({ x: d, y: I }); } return a; }
+        new Chart(resetChart, {
+            type: 'scatter', showLine: true, data: {
+                datasets: [
+                    { label: '~40 MA/cm² (ô trung bình)', data: rc(40), borderColor: AMOR, backgroundColor: AMOR, pointRadius: 0, borderWidth: 2.5 },
+                    { label: '~10 MA/cm² (ô tối ưu)', data: rc(10), borderColor: CRYS, backgroundColor: CRYS, pointRadius: 0, borderWidth: 2.5, borderDash: [6, 4] },
+                ]
+            }, options: {
+                plugins: { legend: { position: 'top' } }, scales: {
+                    x: { type: 'logarithmic', grid, title: { display: true, text: 'Đường kính tiếp xúc tương đương (nm)' }, min: 10, max: 120 },
+                    y: { type: 'logarithmic', grid, title: { display: true, text: 'Dòng RESET (µA)' } }
+                }
+            }
+        });
+
+        // 16. Rcell vs Ipulse (U curve)
+        function ucurve() {
+            const a = [];
+            for (let I = 50; I <= 400; I += 25)a.push({ x: I, y: 5e6 * Math.exp(-(I - 50) / 90) + 25000 });
+            a.push({ x: 350, y: 28000 });
+            for (let I = 400; I <= 1500; I += 50)a.push({ x: I, y: 28000 + (I - 400) ** 1.55 * 2.2 });
+            return a.sort((p, q) => p.x - q.x);
+        }
+        new Chart(rcellChart, {
+            type: 'scatter', showLine: true, data: {
+                datasets: [
+                    { label: 'R_cell', data: ucurve(), borderColor: GOLD, backgroundColor: GOLD, pointRadius: 2.5, borderWidth: 2.5, tension: .2 }
+                ]
+            }, options: {
+                plugins: { legend: { display: false } }, scales: {
+                    x: { type: 'linear', grid, title: { display: true, text: 'Biên độ xung dòng I_pulse (µA)' }, min: 0, max: 1600 },
+                    y: { type: 'logarithmic', grid, title: { display: true, text: 'Điện trở ô R_cell (Ω)' } }
+                }
+            }
+        });
+
+        // 22. endurance void
+        new Chart(enduranceChart, {
+            type: 'scatter', showLine: true, data: {
+                datasets: [
+                    { label: 'GST không pha tạp', data: [{ x: 1e2, y: 0 }, { x: 1e3, y: 2 }, { x: 1e4, y: 35 }, { x: 1e5, y: 70 }, { x: 1e6, y: 95 }], borderColor: AMOR, backgroundColor: AMOR, pointRadius: 4, borderWidth: 2.5, tension: .2 },
+                    { label: 'GST pha tạp', data: [{ x: 1e2, y: 0 }, { x: 1e4, y: 1 }, { x: 1e6, y: 2 }, { x: 1e8, y: 4 }], borderColor: CRYS, backgroundColor: CRYS, pointRadius: 4, borderWidth: 2.5, tension: .2 },
+                ]
+            }, options: {
+                plugins: { legend: { position: 'top' } }, scales: {
+                    x: { type: 'logarithmic', grid, title: { display: true, text: 'Số chu kỳ ghi/xóa' }, min: 1e2, max: 1e8 },
+                    y: { grid, title: { display: true, text: 'Mức độ hình thành void (tương đối %)' }, min: 0, max: 100 }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReRAM cho PIM & Neural Networks — Mittal (2018) · Phân tích nghiên cứu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #080B11;
+            --bg2: #0C1018;
+            --panel: #11151F;
+            --panel2: #171C28;
+            --line: rgba(255, 255, 255, .08);
+            --line2: rgba(255, 255, 255, .14);
+            --text: #E8EBF2;
+            --muted: #8B95AB;
+            --dim: #5C6680;
+            --cond: #4ADE80;
+            /* conductance / dòng / lưu trữ (emerald) */
+            --cond2: #22C55E;
+            --comp: #818CF8;
+            /* compute / neural / digital (indigo) */
+            --comp2: #A78BFA;
+            --ana: #22D3EE;
+            /* analog (cyan) */
+            --warn: #FBBF24;
+            /* reliability / cảnh báo (amber) */
+            --grid: rgba(255, 255, 255, .06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            background-image: radial-gradient(900px 500px at 85% -5%, rgba(74, 222, 128, .07), transparent 60%),
+                radial-gradient(800px 600px at -5% 25%, rgba(129, 140, 248, .06), transparent 55%);
+            background-attachment: fixed;
+        }
+
+        .wrap {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .disp {
+            font-family: 'Space Grotesk', sans-serif
+        }
+
+        #prog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0;
+            z-index: 99;
+            background: linear-gradient(90deg, var(--cond), var(--comp));
+            transition: width .1s
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(14px);
+            background: rgba(8, 11, 17, .8);
+            border-bottom: 1px solid var(--line)
+        }
+
+        nav .wrap {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            height: 60px;
+            overflow-x: auto
+        }
+
+        nav .brand {
+            font-family: 'JetBrains Mono';
+            font-size: 13px;
+            color: var(--cond);
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: .5px
+        }
+
+        nav a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+            transition: color .2s;
+            font-weight: 500
+        }
+
+        nav a:hover {
+            color: var(--text)
+        }
+
+        header {
+            padding: 90px 0 70px;
+            border-bottom: 1px solid var(--line);
+            position: relative;
+            overflow: hidden
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--comp);
+            margin-bottom: 22px
+        }
+
+        h1.title {
+            font-family: 'Space Grotesk';
+            font-weight: 700;
+            font-size: clamp(36px, 6vw, 70px);
+            line-height: 1.04;
+            letter-spacing: -2px
+        }
+
+        h1.title .gr {
+            background: linear-gradient(100deg, var(--cond), var(--ana) 55%, var(--comp));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 700px;
+            margin-top: 24px
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 34px
+        }
+
+        .chip {
+            font-family: 'JetBrains Mono';
+            font-size: 11.5px;
+            padding: 7px 13px;
+            border: 1px solid var(--line2);
+            border-radius: 999px;
+            color: var(--muted);
+            background: rgba(255, 255, 255, .02)
+        }
+
+        .chip b {
+            color: var(--text);
+            font-weight: 500
+        }
+
+        .cond-c {
+            color: var(--cond)
+        }
+
+        .comp-c {
+            color: var(--comp)
+        }
+
+        .ana-c {
+            color: var(--ana)
+        }
+
+        .warn-c {
+            color: var(--warn)
+        }
+
+        .hl-co {
+            color: var(--cond);
+            font-weight: 600
+        }
+
+        .hl-cp {
+            color: var(--comp);
+            font-weight: 600
+        }
+
+        .hl-w {
+            color: var(--warn);
+            font-weight: 600
+        }
+
+        /* interactive crossbar widget */
+        .xbar {
+            margin-top: 46px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: linear-gradient(180deg, var(--panel), var(--bg2));
+            padding: 26px
+        }
+
+        .xbar-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px
+        }
+
+        .xbar-head .t {
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            font-size: 18px
+        }
+
+        .xbar-head .eq {
+            font-family: 'JetBrains Mono';
+            font-size: 13px;
+            color: var(--cond)
+        }
+
+        .xbar-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 14px;
+            align-items: center
+        }
+
+        .vcol {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding-top: 8px
+        }
+
+        .vrow {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 120px
+        }
+
+        .vrow label {
+            font-family: 'JetBrains Mono';
+            font-size: 11px;
+            color: var(--comp)
+        }
+
+        .vrow input[type=range] {
+            width: 110px;
+            accent-color: var(--comp)
+        }
+
+        .vrow .val {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            color: var(--text)
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px
+        }
+
+        .cellbox {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center
+        }
+
+        .cellbox .gh {
+            font-family: 'JetBrains Mono';
+            font-size: 10.5px;
+            color: var(--cond);
+            margin-bottom: 6px
+        }
+
+        .cellbox input[type=range] {
+            width: 100%;
+            accent-color: var(--cond)
+        }
+
+        .cellbox .gv {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            color: var(--text);
+            margin-top: 4px
+        }
+
+        .outrow {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 14px
+        }
+
+        .outbox {
+            background: rgba(74, 222, 128, .08);
+            border: 1px solid rgba(74, 222, 128, .35);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center
+        }
+
+        .outbox .ol {
+            font-family: 'JetBrains Mono';
+            font-size: 10.5px;
+            color: var(--cond)
+        }
+
+        .outbox .ov {
+            font-family: 'Space Grotesk';
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--cond)
+        }
+
+        .outbox .bar {
+            height: 6px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden
+        }
+
+        .outbox .bar i {
+            display: block;
+            height: 100%;
+            background: var(--cond);
+            border-radius: 3px;
+            transition: width .2s
+        }
+
+        section {
+            padding: 74px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .sec-no {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            color: var(--cond);
+            letter-spacing: 2px
+        }
+
+        h2 {
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            font-size: clamp(26px, 3.6vw, 38px);
+            letter-spacing: -.5px;
+            margin: 10px 0 8px
+        }
+
+        .lead {
+            color: var(--muted);
+            font-size: 16.5px;
+            max-width: 760px;
+            margin-bottom: 18px
+        }
+
+        p {
+            margin: 14px 0;
+            font-size: 15.5px
+        }
+
+        p.body {
+            color: #C9D0DE
+        }
+
+        strong {
+            color: #fff;
+            font-weight: 600
+        }
+
+        .grid {
+            display: grid;
+            gap: 18px;
+            margin-top: 24px
+        }
+
+        .g2 {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .g3 {
+            grid-template-columns: repeat(3, 1fr)
+        }
+
+        .g4 {
+            grid-template-columns: repeat(4, 1fr)
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px
+        }
+
+        .card h3 {
+            font-family: 'Space Grotesk';
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .card p {
+            font-size: 14px;
+            color: var(--muted);
+            margin: 6px 0
+        }
+
+        .card .ic {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-size: 15px;
+            flex: none
+        }
+
+        .stat {
+            background: linear-gradient(180deg, var(--panel), var(--bg2));
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px 20px
+        }
+
+        .stat .num {
+            font-family: 'Space Grotesk';
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1
+        }
+
+        .stat .cap {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin-top: 9px
+        }
+
+        .figure {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px;
+            margin-top: 24px
+        }
+
+        .figure .ftitle {
+            font-family: 'JetBrains Mono';
+            font-size: 12px;
+            color: var(--comp);
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        .figure .fcap {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 12px;
+            border-top: 1px dashed var(--line);
+            padding-top: 12px
+        }
+
+        .chart-box {
+            position: relative;
+            height: 340px;
+            margin-top: 14px
+        }
+
+        .chart-box.tall {
+            height: 400px
+        }
+
+        .tbl-wrap {
+            overflow-x: auto;
+            margin-top: 24px;
+            border: 1px solid var(--line);
+            border-radius: 16px
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 14px;
+            min-width: 520px
+        }
+
+        th,
+        td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--line)
+        }
+
+        th {
+            font-family: 'JetBrains Mono';
+            font-size: 11.5px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: rgba(255, 255, 255, .02)
+        }
+
+        td {
+            color: #C9D0DE
+        }
+
+        td:first-child {
+            font-weight: 600;
+            color: #fff
+        }
+
+        tr:last-child td {
+            border-bottom: none
+        }
+
+        .mono-td {
+            font-family: 'JetBrains Mono';
+            color: var(--cond)
+        }
+
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 0;
+            margin-top: 22px
+        }
+
+        .flow .step {
+            flex: 1;
+            min-width: 150px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px
+        }
+
+        .flow .arrow {
+            display: grid;
+            place-items: center;
+            color: var(--dim);
+            font-size: 22px;
+            padding: 0 6px
+        }
+
+        .flow .step .k {
+            font-family: 'JetBrains Mono';
+            font-size: 11px;
+            color: var(--cond);
+            letter-spacing: 1px
+        }
+
+        .flow .step .v {
+            font-family: 'Space Grotesk';
+            font-weight: 600;
+            font-size: 15px;
+            margin-top: 5px
+        }
+
+        .flow .step small {
+            display: block;
+            color: var(--muted);
+            font-size: 12.5px;
+            margin-top: 6px
+        }
+
+        .note {
+            border-left: 3px solid var(--warn);
+            background: rgba(251, 191, 36, .06);
+            padding: 14px 18px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 20px;
+            font-size: 14.5px;
+            color: #D5DAE6
+        }
+
+        .note b {
+            color: var(--warn)
+        }
+
+        .note.cp {
+            border-left-color: var(--comp);
+            background: rgba(129, 140, 248, .06)
+        }
+
+        .note.cp b {
+            color: var(--comp)
+        }
+
+        .svg-frame {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 24px
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 14px;
+            font-size: 12.5px;
+            color: var(--muted);
+            font-family: 'JetBrains Mono'
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .legend i {
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
+            display: inline-block
+        }
+
+        footer {
+            padding: 60px 0 80px;
+            color: var(--muted);
+            font-size: 13.5px
+        }
+
+        footer .wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .7s, transform .7s
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        @media(max-width:820px) {
+
+            .g2,
+            .g3,
+            .g4 {
+                grid-template-columns: 1fr
+            }
+
+            .flow .arrow {
+                transform: rotate(90deg)
+            }
+
+            .xbar-grid {
+                grid-template-columns: 1fr
+            }
+
+            .vcol {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 14px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="prog"></div>
+
+    <nav>
+        <div class="wrap">
+            <span class="brand">▦ ReRAM · MITTAL 2018</span>
+            <a href="#intro">Bối cảnh</a>
+            <a href="#engine">Dot-product engine</a>
+            <a href="#chal">Thách thức</a>
+            <a href="#ann">Kiến trúc ANN</a>
+            <a href="#rel">Độ tin cậy</a>
+            <a href="#pim">PIM</a>
+            <a href="#snn">SNN</a>
+            <a href="#future">Tương lai</a>
+        </div>
+    </nav>
+
+    <header>
+        <div class="wrap">
+            <div class="eyebrow">Survey · Machine Learning &amp; Knowledge Extraction (MDPI) · 2018</div>
+            <h1 class="title">ReRAM cho <span class="gr">Processing-In-Memory</span> &amp; Neural Networks</h1>
+            <p class="sub">Khảo sát kỹ thuật kiến trúc dùng bộ nhớ điện trở (ReRAM) vừa làm <span class="cond-c">lưu trữ
+                    mật độ cao</span> vừa làm <span class="comp-c">engine tính toán trong bộ nhớ</span> — phá vỡ "bức
+                tường bộ nhớ" cho tăng tốc ML.</p>
+            <div class="meta-row">
+                <span class="chip">Tác giả: <b>Sparsh Mittal</b></span>
+                <span class="chip">Cơ quan: <b>IIT Hyderabad, Ấn Độ</b></span>
+                <span class="chip">DOI: <b>10.3390/make1010005</b></span>
+                <span class="chip">Loại: <b>Bài tổng quan (survey)</b></span>
+            </div>
+
+            <!-- INTERACTIVE CROSSBAR -->
+            <div class="xbar reveal">
+                <div class="xbar-head">
+                    <div class="t">▦ Thử nghiệm: Crossbar như cỗ máy nhân ma trận–vector</div>
+                    <div class="eq">I<sub>j</sub> = Σ<sub>i</sub> V<sub>i</sub> · G<sub>ij</sub></div>
+                </div>
+                <div class="xbar-grid">
+                    <div class="vcol" id="vcol"></div>
+                    <div>
+                        <div class="matrix" id="matrix"></div>
+                        <div class="outrow" id="outrow"></div>
+                    </div>
+                </div>
+                <p style="font-size:12.5px;color:var(--dim);margin-top:14px" class="mono">↑ Kéo điện áp đầu vào
+                    V<sub>i</sub> (hàng/wordline) và độ dẫn G<sub>ij</sub> (trọng số synapse). Theo định luật Ohm mỗi ô
+                    cho dòng V·G; theo Kirchhoff cột cộng dồn → tích vô hướng tính trong <b>một bước</b>. Đây là nguyên
+                    lý cốt lõi của toàn bài.</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. INTRO -->
+    <section id="intro">
+        <div class="wrap reveal">
+            <div class="sec-no">01 — BỐI CẢNH & ĐỘNG LỰC</div>
+            <h2>Bức tường bộ nhớ & cách tiếp cận PIM</h2>
+            <p class="lead">Kiến trúc von Neumann lấy tính toán làm trung tâm ngày càng bị giới hạn bởi năng lượng di
+                chuyển dữ liệu và băng thông bộ nhớ. Di chuyển dữ liệu giữa lõi và bộ nhớ ngoài chip tốn năng lượng gấp
+                <strong class="cond-c">~100×</strong> so với một phép tính dấu phẩy động.</p>
+            <p class="body"><strong>Processing-In-Memory (PIM)</strong> đặt logic tính toán ngay trong bộ nhớ (hoặc khai
+                thác chính đặc tính bộ nhớ để tính), tránh hoàn toàn việc di chuyển dữ liệu — hứa hẹn phá vỡ bức tường
+                bộ nhớ. ReRAM nổi bật vì <em>vừa lưu trữ vừa tính</em>.</p>
+
+            <div class="grid g4" style="margin-top:28px">
+                <div class="stat reveal">
+                    <div class="num cond-c">~100×</div>
+                    <div class="cap">Năng lượng di chuyển dữ liệu off-chip so với 1 phép FLOP</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num comp-c">&gt;95%</div>
+                    <div class="cap">Tính toán trong CNN nằm ở lớp CONV (bản chất là MVM)</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num ana-c">1 bước</div>
+                    <div class="cap">Crossbar (MCA) thực hiện nhân ma trận–vector song song</div>
+                </div>
+                <div class="stat reveal">
+                    <div class="num warn-c">~0</div>
+                    <div class="cap">Năng lượng rò (leakage) — ReRAM phi bay hơi, khác hẳn SRAM</div>
+                </div>
+            </div>
+
+            <h2 style="margin-top:46px;font-size:25px">Vì sao ReRAM thắng CMOS/SRAM cho ML?</h2>
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(248,113,113,.15)">⚙️</span>Hạn chế của CMOS/SRAM</h3>
+                    <p>• Mô hình 1 neuron cần <b>hàng chục transistor</b>.</p>
+                    <p>• SRAM <b>bay hơi</b>, năng lượng rò cao.</p>
+                    <p>• SRAM không hỗ trợ tốt nhiều loại phép tính trong bộ nhớ → thiết kế như TrueNorth phải dùng
+                        logic riêng.</p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(74,222,128,.15)">✅</span>Ưu thế của ReRAM</h3>
+                    <p>• <b>Phi bay hơi</b>, năng lượng rò gần 0, mật độ cao.</p>
+                    <p>• Trạng thái phản ánh lịch sử dòng → mô hình hóa <b>trọng số synapse</b> tự nhiên.</p>
+                    <p>• Hỗ trợ <b>MVM analog, tìm kiếm, phép bit</b> ngay trong bộ nhớ.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. DOT-PRODUCT ENGINE -->
+    <section id="engine">
+        <div class="wrap reveal">
+            <div class="sec-no">02 — NGUYÊN LÝ: ReRAM LÀM DOT-PRODUCT ENGINE</div>
+            <h2>Ohm + Kirchhoff = nhân ma trận trong bộ nhớ</h2>
+            <p class="lead">Mỗi bitline nối với mỗi wordline qua một ô ReRAM. Gọi G = 1/R là độ dẫn của ô. Đặt điện áp
+                V<sub>i</sub> lên các hàng → mỗi ô cho dòng V<sub>i</sub>·G<sub>i</sub> (Ohm); dòng tổng trên bitline =
+                tổng các dòng theo cột (Kirchhoff). Tổng dòng <strong>I = V × G</strong> chính là tích vô hướng.</p>
+
+            <div class="svg-frame reveal">
+                <div class="ftitle" style="color:var(--comp)">Hình 2 · Crossbar (MCA) thực hiện MVM</div>
+                <svg viewBox="0 0 720 340" style="width:100%;height:auto;margin-top:10px">
+                    <defs>
+                        <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                            <path d="M0,0 L6,3 L0,6 Z" fill="var(--cond)" />
+                        </marker>
+                    </defs>
+                    <!-- wordlines (rows) -->
+                    <g stroke="var(--comp)" stroke-width="2">
+                        <line x1="80" y1="80" x2="620" y2="80" />
+                        <line x1="80" y1="160" x2="620" y2="160" />
+                        <line x1="80" y1="240" x2="620" y2="240" />
+                    </g>
+                    <!-- DAC labels -->
+                    <g font-family="JetBrains Mono" font-size="13" fill="var(--comp)" text-anchor="end">
+                        <text x="70" y="84">V₁ (DAC)</text>
+                        <text x="70" y="164">V₂ (DAC)</text>
+                        <text x="70" y="244">V₃ (DAC)</text>
+                    </g>
+                    <!-- bitlines (cols) -->
+                    <g stroke="var(--cond)" stroke-width="2">
+                        <line x1="260" y1="50" x2="260" y2="290" />
+                        <line x1="420" y1="50" x2="420" y2="290" />
+                        <line x1="580" y1="50" x2="580" y2="290" />
+                    </g>
+                    <!-- ReRAM cells (intersections) -->
+                    <g fill="var(--panel2)" stroke="var(--cond)" stroke-width="1.5">
+                        <circle cx="260" cy="80" r="9" />
+                        <circle cx="420" cy="80" r="9" />
+                        <circle cx="580" cy="80" r="9" />
+                        <circle cx="260" cy="160" r="9" />
+                        <circle cx="420" cy="160" r="9" />
+                        <circle cx="580" cy="160" r="9" />
+                        <circle cx="260" cy="240" r="9" />
+                        <circle cx="420" cy="240" r="9" />
+                        <circle cx="580" cy="240" r="9" />
+                    </g>
+                    <g font-family="JetBrains Mono" font-size="9" fill="var(--cond)" text-anchor="middle">
+                        <text x="278" y="72">G₁₁</text><text x="438" y="72">G₁₂</text><text x="598" y="72">G₁₃</text>
+                    </g>
+                    <!-- output currents -->
+                    <g stroke="var(--cond)" stroke-width="2" marker-end="url(#ar)">
+                        <line x1="260" y1="290" x2="260" y2="312" />
+                        <line x1="420" y1="290" x2="420" y2="312" />
+                        <line x1="580" y1="290" x2="580" y2="312" />
+                    </g>
+                    <g font-family="JetBrains Mono" font-size="12" fill="var(--cond)" text-anchor="middle">
+                        <text x="260" y="330">I₁=ΣVᵢGᵢ₁</text>
+                        <text x="420" y="330">I₂</text>
+                        <text x="580" y="330">I₃ → ADC</text>
+                    </g>
+                </svg>
+                <div class="legend">
+                    <span><i style="background:var(--comp)"></i>Wordline = đầu vào V (qua DAC)</span>
+                    <span><i style="background:var(--cond)"></i>Bitline = cột tích lũy dòng → ADC</span>
+                    <span><i style="background:var(--panel2);border:1px solid var(--cond)"></i>Ô ReRAM = trọng số G
+                        (synapse)</span>
+                </div>
+                <div class="fcap">Trong thuật ngữ NN: trọng số synapse được mã hóa thành độ dẫn G; dòng tổng trên cột là
+                    đầu ra của neuron. MCA đạt độ song song rất cao và làm MVM trong một bước thời gian. Vì CONV (chiếm
+                    &gt;95% tính toán CNN) chính là MVM, MCA tăng tốc CNN rất mạnh.</div>
+            </div>
+
+            <h2 style="margin-top:44px;font-size:25px">Quy trình ánh xạ một ma trận lên crossbar</h2>
+            <div class="flow reveal">
+                <div class="step">
+                    <div class="k">① TRANSFORMATION</div>
+                    <div class="v">Ánh xạ lý tưởng → thực</div><small>Map ma trận lên MCA lý tưởng (không trở dây, không
+                        nhiễu, I-V tuyến tính), rồi tinh chỉnh G để khớp dòng ở MCA thực (Hu et al. dùng
+                        Jacobian).</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">② PROGRAMMING</div>
+                    <div class="v">Ghi G vào ReRAM</div><small>Lập trình độ dẫn bằng vòng lặp xung kín (close-loop pulse
+                        tuning) đến giá trị mục tiêu.</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">③ PROCESSING</div>
+                    <div class="v">Đưa tín hiệu vào</div><small>Áp tín hiệu đầu vào lên MCA, ánh xạ đầu ra MCA về tín
+                        hiệu kết quả. Ngoài MVM, ReRAM còn làm phép logic/bit và tìm kiếm.</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. CHALLENGES -->
+    <section id="chal">
+        <div class="wrap reveal">
+            <div class="sec-no">03 — THÁCH THỨC KHI DÙNG ReRAM</div>
+            <h2>Cái giá của tính toán analog</h2>
+            <p class="lead">Sức mạnh của ReRAM đi kèm bốn nhóm thách thức lớn mà các kỹ thuật kiến trúc phải giải quyết.
+            </p>
+
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(34,211,238,.15)">📉</span>Miền analog</h3>
+                    <p>Nhiễu, điện trở dây khác 0, I-V phi tuyến, khó lưu kết quả trung gian & max-pooling analog.</p>
+                    <p class="hl-w">ADC/DAC chiếm <b>85%–98%</b> diện tích/công suất của cả hệ NCS — gánh nặng lớn nhất.
+                    </p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(251,191,36,.15)">⚠️</span>Độ tin cậy</h3>
+                    <p>Tỉ lệ lỗi chế tạo cao + sai lệch quy trình (PV) → ô kẹt ở mức cao/thấp (<b>SA1/SA0</b> —
+                        single-bit failure).</p>
+                    <p>Hệ NCS lớn còn bị nghẽn dây (wire congestion), sụt áp → đọc/ghi kém tin cậy. Tỉ lệ lỗi tăng → độ
+                        chính xác NN sụt mạnh.</p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(248,113,113,.15)">🐌</span>Chính xác & hiệu năng</h3>
+                    <p>So với SRAM, ReRAM <b>ghi tốn năng lượng/độ trễ cao</b>. Sneak-path + điện trở đường dây nối tiếp
+                        làm giảm hiệu năng.</p>
+                    <p>Huấn luyện cần cập nhật trọng số liên tục → nhiều lần ghi → hao mòn endurance.</p>
+                </div>
+                <div class="card reveal">
+                    <h3><span class="ic" style="background:rgba(129,140,248,.15)">🧩</span>Giới hạn biểu diễn NN</h3>
+                    <p>Không phải lớp NN nào cũng map được lên crossbar — ví dụ lớp <b>LRN</b> không tăng tốc được bằng
+                        crossbar.</p>
+                    <p>Độ phân giải thấp của 1 ô ReRAM (vd 4-bit) không đủ cho trọng số 16-bit → phải ghép nhiều ô.</p>
+                </div>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 18 · Tỉ lệ lỗi lập trình theo điện trở mục tiêu</div>
+                <div class="chart-box"><canvas id="errChart"></canvas></div>
+                <div class="fcap">Các trạng thái cuối (ON/OFF) lập trình tin cậy; nhưng các <strong>trạng thái trung
+                        gian</strong> (analog, đa mức) có tỉ lệ lỗi cao hơn nhiều. Đây là lý do nhiều thiết kế chuyển
+                    sang dùng ReRAM nhị phân/số. Minh họa định tính theo Fig. 18.</div>
+            </div>
+
+            <div class="note cp"><b>Quan hệ độ phân giải ADC:</b> <span class="mono">R<sub>ADC</sub> = R<sub>DAC</sub> +
+                    R<sub>ReRAM-cell</sub> + log₂(số hàng)</span>. Càng nhiều hàng và càng nhiều bit/ô thì ADC càng phải
+                có độ phân giải cao → công suất ADC tăng (gần như hàm mũ theo độ phân giải). Đây là lý do hầu hết tối ưu
+                đều nhắm vào <strong>giảm gánh nặng ADC/DAC</strong>.</div>
+
+            <h2 style="margin-top:44px;font-size:25px">So sánh với các nền tảng khác</h2>
+            <p class="body">Bài báo phân loại các công trình theo nền tảng được đem ra so sánh. Kết quả định tính lặp
+                lại: thiết kế dựa ReRAM thường <strong>hiệu quả năng lượng/diện tích cao hơn nhiều bậc</strong> so với
+                CPU/GPU.</p>
+            <div class="tbl-wrap reveal">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>So sánh với</th>
+                            <th>Kết luận điển hình</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CPU / GPU</td>
+                            <td>ReRAM/NN nhanh & tiết kiệm năng lượng hơn <span class="mono-td">vài bậc độ lớn</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>FPGA</td>
+                            <td>Hiệu năng tốt hơn ở diện tích thấp hơn (Zha et al.)</td>
+                        </tr>
+                        <tr>
+                            <td>ASIC</td>
+                            <td>Tích số hiệu năng–năng lượng cao hơn ASIC (Hu et al.)</td>
+                        </tr>
+                        <tr>
+                            <td>SRAM core</td>
+                            <td>Thứ tự diện tích/năng lượng: analog mem &lt; digital mem &lt; SRAM &lt; GPU &lt; CPU
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>DRAM-PIM</td>
+                            <td>ReRAM hỗ trợ OR nhiều hàng; DRAM-PIM chỉ 2 hàng (Pinatubo)</td>
+                        </tr>
+                        <tr>
+                            <td>TrueNorth</td>
+                            <td>FPCA hiệu năng cao hơn ở ngân sách công suất thấp hơn</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. ANN ARCHITECTURES -->
+    <section id="ann">
+        <div class="wrap reveal">
+            <div class="sec-no">04 — KIẾN TRÚC ReRAM-BASED ANN</div>
+            <h2>Ánh xạ, suy luận, huấn luyện</h2>
+            <p class="lead">Phần lõi của khảo sát: cách đưa mạng neuron lên crossbar và các kiến trúc tăng tốc
+                inference/training.</p>
+
+            <h2 style="font-size:21px;margin-top:20px">4.1 Chiến lược ánh xạ NN lên ReRAM</h2>
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Xử lý trọng số âm/dương</h3>
+                    <p>• Lưu trọng số dương & âm ở <b>hai MCA riêng</b> (rồi trừ), hoặc chỉ dùng trọng số không âm.</p>
+                    <p>• Mẹo: chuyển CONV nhị phân có dấu (+1/−1) thành <b>XNOR không dấu</b> (1/0) → chỉ cần 1
+                        inverter/đầu vào.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Vượt giới hạn độ phân giải</h3>
+                    <p>• Dùng <b>nhiều ReRAM</b> ghép cho trọng số chính xác cao (vd 16-bit = 4 ô 4-bit liền kề).</p>
+                    <p>• Thiết kế <b>tiled</b> để tránh MCA quá lớn và đạt khả năng cấu hình tinh.</p>
+                    <p>• Map trọng số lớn nhất vào MCA ít lỗi/biến thiên để giảm sai số.</p>
+                </div>
+            </div>
+
+            <div class="tbl-wrap reveal">
+                <table>
+                    <thead>
+                        <tr>
+                            <th colspan="3">Bảng 3 · Chuyển CONV nhị phân có dấu → XNOR không dấu</th>
+                        </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>a × w (nhân)</th>
+                            <th>A, W (1/0)</th>
+                            <th>A ⊙ W (XNOR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1 × 1 = 1</td>
+                            <td>1, 1</td>
+                            <td class="mono-td">1</td>
+                        </tr>
+                        <tr>
+                            <td>1 × −1 = −1</td>
+                            <td>1, 0</td>
+                            <td class="mono-td">0</td>
+                        </tr>
+                        <tr>
+                            <td>−1 × 1 = −1</td>
+                            <td>0, 1</td>
+                            <td class="mono-td">0</td>
+                        </tr>
+                        <tr>
+                            <td>−1 × −1 = 1</td>
+                            <td>0, 0</td>
+                            <td class="mono-td">1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 style="font-size:21px;margin-top:40px">4.2 Kiến trúc suy luận (inference)</h2>
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">ISAAC (Shafiee et al.)</h3>
+                    <p>Nhiều tile, mỗi tile có MCA tính dot-product tại chỗ; các lớp CNN được <b>pipeline</b>. Chia sẻ 1
+                        ADC cho nhiều MCA, trọng số 16-bit qua nhiều ô, dùng <b>1-bit DAC</b> + 16 thao tác tuần tự. Lưu
+                        trọng số đảo để MSB luôn = 1 → giảm 1 bit ADC.</p>
+                    <p class="hl-w">Hạn chế: pipeline sâu bị bong bóng/đình trệ giữa các batch; eDRAM tốn diện tích.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">AEPE (Tang et al.)</h3>
+                    <p>Kiến trúc tiled tiết kiệm diện tích/năng lượng. Khai thác <b>3 kiểu tái dùng dữ liệu</b>
+                        (partial-sum dọc, tín hiệu analog ngang, register buffer cho input) → giảm độ rộng cổng eDRAM.
+                    </p>
+                    <p>Giảm độ phân giải ADC nhờ khả năng chịu lỗi của DNN + dải giá trị hẹp.</p>
+                </div>
+            </div>
+
+            <h2 style="font-size:21px;margin-top:40px">4.3 Kiến trúc huấn luyện (training)</h2>
+            <p class="body">Hầu hết công trình chỉ hỗ trợ inference. Một số ít làm cả training trong ReRAM:</p>
+            <div class="svg-frame reveal">
+                <div class="ftitle" style="color:var(--comp)">Hình 9 · PipeLayer (Song et al.) — forward & backward
+                    trong ReRAM</div>
+                <svg viewBox="0 0 720 230" style="width:100%;height:auto;margin-top:10px">
+                    <!-- forward row -->
+                    <text x="10" y="40" font-family="JetBrains Mono" font-size="11" fill="var(--cond)">FORWARD
+                        (T₀→T₃)</text>
+                    <g font-family="JetBrains Mono" font-size="12" text-anchor="middle">
+                        <g>
+                            <rect x="60" y="55" width="60" height="40" rx="8" fill="rgba(74,222,128,.12)"
+                                stroke="var(--cond)" /><text x="90" y="80" fill="var(--cond)">d₀</text>
+                        </g>
+                        <g>
+                            <rect x="160" y="55" width="70" height="40" rx="8" fill="rgba(129,140,248,.12)"
+                                stroke="var(--comp)" /><text x="195" y="74" fill="var(--comp)">A1·W₁</text><text x="195"
+                                y="89" fill="var(--muted)" font-size="9">morphable</text>
+                        </g>
+                        <g>
+                            <rect x="270" y="55" width="60" height="40" rx="8" fill="rgba(74,222,128,.12)"
+                                stroke="var(--cond)" /><text x="300" y="80" fill="var(--cond)">d₁</text>
+                        </g>
+                        <g>
+                            <rect x="370" y="55" width="70" height="40" rx="8" fill="rgba(129,140,248,.12)"
+                                stroke="var(--comp)" /><text x="405" y="80" fill="var(--comp)">A2·W₂</text>
+                        </g>
+                        <g>
+                            <rect x="480" y="55" width="60" height="40" rx="8" fill="rgba(74,222,128,.12)"
+                                stroke="var(--cond)" /><text x="510" y="80" fill="var(--cond)">d₂</text>
+                        </g>
+                        <g>
+                            <rect x="580" y="55" width="70" height="40" rx="8" fill="rgba(129,140,248,.12)"
+                                stroke="var(--comp)" /><text x="615" y="80" fill="var(--comp)">A3·W₃</text>
+                        </g>
+                    </g>
+                    <g stroke="var(--dim)" stroke-width="1.5">
+                        <line x1="120" y1="75" x2="158" y2="75" />
+                        <line x1="230" y1="75" x2="268" y2="75" />
+                        <line x1="330" y1="75" x2="368" y2="75" />
+                        <line x1="440" y1="75" x2="478" y2="75" />
+                        <line x1="540" y1="75" x2="578" y2="75" />
+                    </g>
+                    <!-- backward row -->
+                    <text x="10" y="150" font-family="JetBrains Mono" font-size="11" fill="var(--warn)">BACKWARD
+                        (T₄→T₇)</text>
+                    <g font-family="JetBrains Mono" font-size="11" text-anchor="middle">
+                        <g>
+                            <rect x="160" y="165" width="70" height="40" rx="8" fill="rgba(251,191,36,.12)"
+                                stroke="var(--warn)" /><text x="195" y="183" fill="var(--warn)">∇W₁</text><text x="195"
+                                y="197" fill="var(--muted)" font-size="9">δ₁</text>
+                        </g>
+                        <g>
+                            <rect x="370" y="165" width="70" height="40" rx="8" fill="rgba(251,191,36,.12)"
+                                stroke="var(--warn)" /><text x="405" y="183" fill="var(--warn)">∇W₂</text><text x="405"
+                                y="197" fill="var(--muted)" font-size="9">δ₂</text>
+                        </g>
+                        <g>
+                            <rect x="580" y="165" width="70" height="40" rx="8" fill="rgba(251,191,36,.12)"
+                                stroke="var(--warn)" /><text x="615" y="183" fill="var(--warn)">∇W₃</text><text x="615"
+                                y="197" fill="var(--muted)" font-size="9">δ₃</text>
+                        </g>
+                    </g>
+                    <g stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 3">
+                        <line x1="615" y1="100" x2="615" y2="163" />
+                        <line x1="405" y1="100" x2="405" y2="163" />
+                        <line x1="195" y1="100" x2="195" y2="163" />
+                    </g>
+                </svg>
+                <div class="fcap">Hai loại MCA: <b>morphable</b> (vừa tính vừa lưu) và <b>memory</b> (chỉ lưu). Kết quả
+                    forward lưu ở d₁…d₃ rồi dùng cho backward sinh lỗi δ và đạo hàm riêng ∇W. Khai thác song song
+                    nội-lớp & liên-lớp + pipeline theo batch. Dùng spike-coding để bỏ DAC, "integrate-and-fire" để bỏ
+                    ADC.</div>
+            </div>
+
+            <div class="grid g2" style="margin-top:24px">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">MCA-aware pruning (Ankit · SCIC)</h3>
+                    <p>Cắt tỉa thông thường tạo kết nối <b>không đều</b> → khó map lên crossbar. Thuật toán
+                        <b>Size-Constrained Iterative Clustering</b> (dựa spectral clustering) gom synapse thành các cụm
+                        tận dụng MCA cao, rồi cắt tỉa. Cắt ở mức MCA chứ không mức từng synapse.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Kiến trúc tái cấu hình (FPCA · Zidan)</h3>
+                    <p>"Field-Programmable Crossbar Array" gộp <b>nhớ + tính analog + tính số</b> trong một lõi, cấu
+                        hình động theo ứng dụng. Dùng "arithmetic compressor" đếm số ONE qua crossbar (tree-reduction).
+                        Zha et al. còn cho 4 chế độ: TCAM, logic, interconnect, memory.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. RELIABILITY -->
+    <section id="rel">
+        <div class="wrap reveal">
+            <div class="sec-no">05 — CẢI THIỆN ĐỘ TIN CẬY</div>
+            <h2>Chống lỗi cứng & resistance drift</h2>
+            <p class="lead">Tỉ lệ lỗi của ReRAM đe dọa trực tiếp độ chính xác. May mắn là NN có <strong>khả năng tự chữa
+                    lành</strong> (self-healing) — nền tảng cho nhiều kỹ thuật ở đây.</p>
+
+            <div class="grid g3">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Fault-aware training (Chen)</h3>
+                    <p>Map trọng số tối ưu bằng thuật toán weighted bipartite-matching; <b>hạ độ lớn</b> trọng số map
+                        vào ô biến thiên/lỗi cao. Tận dụng self-healing → gần như xóa hết mất mát độ chính xác do lỗi.
+                    </p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Fault detection + remapping (Xia)</h3>
+                    <p>Phát hiện SA0/SA1 sau số vòng cố định; <b>threshold-training</b> đẩy trọng số nhỏ về 0 (tăng tuổi
+                        thọ ReRAM); dùng tính thưa của NN để map trọng số 0 vào ô SA0 (genetic algorithm).</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">Redundancy (Liu, Huangfu)</h3>
+                    <p>Phân loại trọng số quan trọng/không; chỉ <b>remap trọng số quan trọng</b> vào cột dự phòng. Hai
+                        cặp ô dư ở MCA dương/âm có thể triệt tiêu hoàn toàn ảnh hưởng 1 ô lỗi.</p>
+                </div>
+            </div>
+
+            <div class="note"><b>Resistance drift (Li et al. · ICE):</b> memristor trôi dần khỏi trạng thái lập trình —
+                ví dụ 0,1 V gây lệch ~2% sau 1 giây. Hiệu chỉnh (tuning) tốn ~<b>5 µs vs 50 ns</b> cho thao tác thường →
+                không thể hiệu chỉnh thường xuyên. Giải pháp "inline calibration": đo lỗi định kỳ
+                (interrupt-and-benchmark), khớp đa thức bậc N theo thời gian để <b>dự đoán</b> khi nào lỗi chạm ngưỡng
+                và chỉ hiệu chỉnh đúng lúc đó.</div>
+        </div>
+    </section>
+
+    <!-- 6. PIM -->
+    <section id="pim">
+        <div class="wrap reveal">
+            <div class="sec-no">06 — KỸ THUẬT PIM (NGOÀI NEURAL NETWORK)</div>
+            <h2>Số học, logic, tìm kiếm, đồ thị</h2>
+            <p class="lead">ReRAM không chỉ làm MVM cho NN — nó còn là nền tảng tính toán trong bộ nhớ cho nhiều loại
+                tác vụ.</p>
+
+            <div class="grid g2">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">⊕ Phép bit & logic (Pinatubo)</h3>
+                    <p>Kích hoạt <b>2 hàng cùng lúc</b> → điện trở bitline là song song của các ô. Chỉ cần đổi điện trở
+                        tham chiếu của sense-amplifier để tính AND/OR; XOR/NOT dùng latch + transistor phụ. Làm OR trên
+                        nhiều hàng; vượt DRAM-PIM (vốn chỉ 2 hàng).</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">➕ Số học (Imani · CSA)</h3>
+                    <p>Bộ cộng dựa 3:2 CSA (carry-save) chạy song song không lan carry; nhân theo Wallace-tree. Độ trễ
+                        cộng <b>độc lập</b> kích thước toán hạng. Có cả bộ nhân gần đúng (inexact) giảm độ trễ 2N-bit từ
+                        26N → 4N+1 chu kỳ.</p>
+                </div>
+            </div>
+
+            <div class="tbl-wrap reveal">
+                <table>
+                    <thead>
+                        <tr>
+                            <th colspan="3">Bảng 9 · Cộng 1-bit: Sum ≈ phần bù của Carry (trừ 2 trường hợp 000 & 111)
+                            </th>
+                        </tr>
+                    </thead>
+                    <thead>
+                        <tr>
+                            <th>A · B · Cin</th>
+                            <th>Cout</th>
+                            <th>Sum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>0 · 0 · 0</td>
+                            <td>0</td>
+                            <td class="mono-td">0 (ngoại lệ)</td>
+                        </tr>
+                        <tr>
+                            <td>0 · 1 · 0</td>
+                            <td>0</td>
+                            <td class="mono-td">1 = ¬Cout</td>
+                        </tr>
+                        <tr>
+                            <td>1 · 0 · 1</td>
+                            <td>1</td>
+                            <td class="mono-td">0 = ¬Cout</td>
+                        </tr>
+                        <tr>
+                            <td>1 · 1 · 1</td>
+                            <td>1</td>
+                            <td class="mono-td">1 (ngoại lệ)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="grid g2" style="margin-top:24px">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">🔍 Tìm kiếm (CAM, NVLUT, NVQuery)</h3>
+                    <p>Crossbar làm <b>CAM</b>: mọi mismatch xả matchline; càng nhiều mismatch xả càng nhanh → tính
+                        khoảng cách Hamming bằng analog. <b>NVLUT</b> lưu input/output hay gặp để tra cứu gần đúng cho
+                        GPU. <b>NVQuery</b> làm MIN/MAX/Top-k, aggregation, tìm kiếm gần nhất trong bộ nhớ.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">🕸️ Đồ thị (GraphR)</h3>
+                    <p>Đồ thị truy cập bộ nhớ ngẫu nhiên → nghẽn băng thông. ReRAM làm cả lưu trữ (dạng thưa) lẫn xử lý
+                        MVM. Mô hình "streaming-apply" với Source/Destination vector.</p>
+                </div>
+            </div>
+
+            <div class="figure reveal">
+                <div class="ftitle">Hình 34 · Đánh đổi kích thước crossbar vs hiệu suất sử dụng (xử lý đồ thị)</div>
+                <div class="chart-box"><canvas id="utilChart"></canvas></div>
+                <div class="fcap">Crossbar nhỏ hơn → bỏ được nhiều ô trống của ma trận kề thưa → <strong>hiệu suất sử
+                        dụng tăng</strong> (8×8: ~39% → 4×4: ~52% → 2×2: ~78%), đổi lại giảm độ song song. Điều khiển
+                    kích thước crossbar để cân bằng. Theo Fig. 34.</div>
+            </div>
+
+            <div class="card reveal" style="margin-top:24px">
+                <h3 style="font-size:15px">~ Tính toán gần đúng (Approximate Computing)</h3>
+                <p class="body" style="margin:8px 0">ReRAM rất hợp với các ứng dụng chịu lỗi: xấp xỉ hàm toán,
+                    precision-scaling/pruning, lượng tử hóa, fixed-point. <b>MAP</b> (memristive associative processor)
+                    dùng bit-trimming (bỏ K bit thấp) và memristance-scaling (tune trong dải con) — giữ scaling mạnh hơn
+                    ở LSB, nhẹ hơn ở MSB để bảo toàn độ chính xác.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. SNN -->
+    <section id="snn">
+        <div class="wrap reveal">
+            <div class="sec-no">07 — KIẾN TRÚC ReRAM-BASED SNN</div>
+            <h2>Mạng neuron xung (Spiking)</h2>
+            <p class="lead">SNN mô phỏng não gần hơn ANN, mã hóa thông tin vào miền thời gian → đầu vào có thể nhị phân,
+                điện áp thấp.</p>
+            <div class="grid g3">
+                <div class="card reveal">
+                    <h3 style="font-size:15px">RESPARC (Ankit)</h3>
+                    <p>Lõi tái cấu hình gồm nhiều neuro-cell → macro processing engine (MPE). Map được SNN nhiều
+                        tầng/kết nối khác nhau. "Zero-check logic" tránh truyền gói spike toàn-0.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">STDP & Neuron-sampling (Wang)</h3>
+                    <p>Cách 1: STDP không giám sát trích đặc trưng + ANN phân loại (độ chính xác thấp hơn). Cách 2: huấn
+                        luyện ANN rồi chuyển sang SNN (chính xác hơn, bền với PV). SNN tốn ít năng lượng hơn ANN nhờ
+                        điện áp thấp (<b>0,1 V vs 0,9 V</b>) và bỏ được ADC/DAC.</p>
+                </div>
+                <div class="card reveal">
+                    <h3 style="font-size:15px">INXS (Narayanan)</h3>
+                    <p>Khai thác tính thưa của spike để giảm gánh A/D; pipeline 2 pha (odd/even). Dùng ADC độ rộng thấp
+                        → tăng hiệu quả diện tích, vượt TrueNorth.</p>
+                </div>
+            </div>
+            <div class="note cp"><b>Nhận định của tác giả:</b> So với ANN, tiến bộ trên SNN còn ít; tăng tốc <em>huấn
+                    luyện</em> được quan tâm ít hơn <em>suy luận</em> dù training nặng hơn. Đây là khoảng trống nghiên
+                cứu rõ rệt.</div>
+        </div>
+    </section>
+
+    <!-- 8. FUTURE -->
+    <section id="future">
+        <div class="wrap reveal">
+            <div class="sec-no">08 — KẾT LUẬN & HƯỚNG TƯƠNG LAI</div>
+            <h2>"Quả ngọt dễ hái" sắp hết</h2>
+            <p class="lead">Phần lớn kiến trúc ReRAM hiện chỉ tăng tốc một dải tính toán hẹp (phép bit, MVM) trên các
+                ứng dụng chịu lỗi. Khi nhóm ứng dụng dễ này cạn, cần mở rộng lợi ích ReRAM ra toàn phổ ứng dụng.</p>
+            <div class="flow reveal">
+                <div class="step">
+                    <div class="k">CHẾ TẠO</div>
+                    <div class="v">Giảm lỗ hổng ReRAM</div><small>Quy trình chế tạo tiên tiến để giảm PV, hard fault;
+                        tăng endurance, giảm độ trễ/năng lượng ghi → hấp dẫn cho thiết bị hạn chế công suất
+                        (mobile).</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">KIẾN TRÚC</div>
+                    <div class="v">SNN & training</div><small>Cần nhiều tiến bộ hơn cho SNN và tăng tốc huấn luyện; giảm
+                        số lần ghi (cache bypassing, nén dữ liệu).</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="step">
+                    <div class="k">CÔNG CỤ</div>
+                    <div class="v">Prototype & mô phỏng mở</div><small>Cần nguyên mẫu ReRAM thực + công cụ mô phỏng mã
+                        nguồn mở để tái lập kết quả; so sánh với PIM trên DRAM, PCM, domain-wall memory.</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section style="border-bottom:none">
+        <div class="wrap reveal">
+            <div class="sec-no">★ — TÓM TẮT 4 TRỌNG TÂM</div>
+            <h2>Bốn điểm cần nhớ</h2>
+            <div class="grid g2" style="margin-top:24px">
+                <div class="card reveal" style="border-color:rgba(74,222,128,.3)">
+                    <h3><span class="ic" style="background:rgba(74,222,128,.15)">①</span>ReRAM = lưu trữ + tính toán
+                    </h3>
+                    <p style="color:#C9D0DE">Phi bay hơi, mật độ cao, rò gần 0. Khác PCM (linh kiện) — đây là bài
+                        <b>kiến trúc</b>: dùng đặc tính memristor để vừa nhớ vừa tính, phá bức tường bộ nhớ von Neumann
+                        (di chuyển dữ liệu tốn ~100× FLOP).</p>
+                </div>
+                <div class="card reveal" style="border-color:rgba(129,140,248,.3)">
+                    <h3><span class="ic" style="background:rgba(129,140,248,.15)">②</span>Dot-product engine</h3>
+                    <p style="color:#C9D0DE">Ohm (I=V·G) + Kirchhoff (tổng cột) → MCA làm MVM trong 1 bước. Trọng số NN
+                        = độ dẫn G. CONV (&gt;95% CNN) là MVM nên ReRAM tăng tốc rất mạnh.</p>
+                </div>
+                <div class="card reveal" style="border-color:rgba(251,191,36,.3)">
+                    <h3><span class="ic" style="background:rgba(251,191,36,.15)">③</span>Thách thức chính</h3>
+                    <p style="color:#C9D0DE">ADC/DAC chiếm 85–98% diện tích/công suất; độ tin cậy (PV, hard fault
+                        SA0/SA1, resistance drift, sneak-path); ghi tốn năng lượng/độ trễ → hao endurance. Nhiều lớp
+                        (LRN) không map được.</p>
+                </div>
+                <div class="card reveal" style="border-color:rgba(34,211,238,.3)">
+                    <h3><span class="ic" style="background:rgba(34,211,238,.15)">④</span>Phổ kỹ thuật</h3>
+                    <p style="color:#C9D0DE">Ánh xạ NN (âm/dương, tiled, XNOR), inference (ISAAC), training (PipeLayer),
+                        pruning (SCIC), tái cấu hình (FPCA), giảm ADC/DAC, độ tin cậy (fault-aware, redundancy, inline
+                        calibration), PIM (bit/logic, CAM, đồ thị), SNN.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="wrap">
+            <div style="font-family:'Space Grotesk';font-size:16px;color:var(--text);font-weight:600">Mittal, S. — "A
+                Survey of ReRAM-Based Architectures for Processing-In-Memory and Neural Networks"</div>
+            <div>Machine Learning &amp; Knowledge Extraction (MDPI), 2019, 1(1), pp. 75–114 · DOI: 10.3390/make1010005
+            </div>
+            <div style="color:var(--dim);margin-top:6px">Trang phân tích phục vụ học tập · Số liệu/biểu đồ tái dựng từ
+                nội dung và hình minh họa của bài báo gốc. Một số biểu đồ là minh họa định tính theo hình trong bài
+                (Fig. 18, 34) và có thể khác giá trị tuyệt đối.</div>
+        </div>
+    </footer>
+
+    <script>
+        const prog = document.getElementById('prog');
+        addEventListener('scroll', () => { const h = document.documentElement; prog.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%' });
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in') }), { threshold: .1 });
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+        // ===== Interactive crossbar widget =====
+        const ROWS = 3, COLS = 2;
+        const V = [0.8, 0.5, 0.3];
+        const G = [[0.9, 0.2], [0.4, 0.7], [0.1, 0.6]];
+        const vcol = document.getElementById('vcol'), matrix = document.getElementById('matrix'), outrow = document.getElementById('outrow');
+        function buildXbar() {
+            vcol.innerHTML = '';
+            for (let i = 0; i < ROWS; i++) {
+                const d = document.createElement('div'); d.className = 'vrow';
+                d.innerHTML = `<label>V${i + 1} (đầu vào)</label>
+      <input type="range" min="0" max="1" step="0.05" value="${V[i]}" data-v="${i}">
+      <span class="val" id="vv${i}">${V[i].toFixed(2)} V</span>`;
+                vcol.appendChild(d);
+            }
+            matrix.innerHTML = '';
+            for (let i = 0; i < ROWS; i++)for (let j = 0; j < COLS; j++) {
+                const c = document.createElement('div'); c.className = 'cellbox';
+                c.innerHTML = `<div class="gh">G${i + 1}${j + 1}</div>
+      <input type="range" min="0" max="1" step="0.05" value="${G[i][j]}" data-i="${i}" data-j="${j}">
+      <div class="gv" id="gv${i}${j}">${G[i][j].toFixed(2)}</div>`;
+                matrix.appendChild(c);
+            }
+            outrow.innerHTML = '';
+            for (let j = 0; j < COLS; j++) {
+                const o = document.createElement('div'); o.className = 'outbox';
+                o.innerHTML = `<div class="ol">I${j + 1} = neuron ${j + 1}</div><div class="ov" id="ov${j}">0</div><div class="bar"><i id="ob${j}"></i></div>`;
+                outrow.appendChild(o);
+            }
+            document.querySelectorAll('[data-v]').forEach(s => s.oninput = e => { V[+e.target.dataset.v] = +e.target.value; update(); });
+            document.querySelectorAll('[data-i]').forEach(s => s.oninput = e => { G[+e.target.dataset.i][+e.target.dataset.j] = +e.target.value; update(); });
+            update();
+        }
+        function update() {
+            for (let i = 0; i < ROWS; i++)document.getElementById('vv' + i).textContent = V[i].toFixed(2) + ' V';
+            for (let i = 0; i < ROWS; i++)for (let j = 0; j < COLS; j++)document.getElementById('gv' + i + j).textContent = G[i][j].toFixed(2);
+            const maxI = ROWS * 1 * 1;
+            for (let j = 0; j < COLS; j++) {
+                let I = 0; for (let i = 0; i < ROWS; i++)I += V[i] * G[i][j];
+                document.getElementById('ov' + j).textContent = I.toFixed(2);
+                document.getElementById('ob' + j).style.width = (I / maxI * 100) + '%';
+            }
+        }
+        buildXbar();
+
+        // ===== Charts =====
+        Chart.defaults.color = '#8B95AB';
+        Chart.defaults.font.family = "'JetBrains Mono', monospace";
+        Chart.defaults.font.size = 11;
+        const grid = { color: 'rgba(255,255,255,.06)' };
+        const COND = '#4ADE80', COMP = '#818CF8', ANA = '#22D3EE', WARN = '#FBBF24';
+
+        // Fig 18: error rate vs target resistance (bell in middle = intermediate states)
+        function bell() { const a = []; for (let x = 0; x <= 100; x += 4) { const mid = 50; const v = Math.exp(-((x - mid) ** 2) / 420); a.push({ x: x, y: v }); } return a; }
+        new Chart(errChart, {
+            type: 'scatter', showLine: true, data: {
+                datasets: [
+                    { label: 'Tỉ lệ lỗi lập trình', data: bell(), borderColor: WARN, backgroundColor: 'rgba(251,191,36,.12)', fill: true, tension: .4, pointRadius: 0, borderWidth: 2.5 }
+                ]
+            }, options: {
+                plugins: { legend: { display: false } }, scales: {
+                    x: {
+                        type: 'linear', grid, title: { display: true, text: 'Điện trở mục tiêu  (ON ← trung gian → OFF)' }, min: 0, max: 100,
+                        ticks: { callback: v => v === 0 ? 'ON' : v === 100 ? 'OFF' : v === 50 ? 'trung gian' : '' }
+                    },
+                    y: { grid, title: { display: true, text: 'Tỉ lệ lỗi (tương đối)' }, min: 0, max: 1.1 }
+                }
+            }
+        });
+
+        // Fig 34: crossbar utilization
+        new Chart(utilChart, {
+            type: 'bar', data: {
+                labels: ['8×8', '4×4', '2×2'],
+                datasets: [{
+                    label: 'Hiệu suất sử dụng ô (%)', data: [39, 52, 78],
+                    backgroundColor: ['rgba(129,140,248,.55)', 'rgba(34,211,238,.6)', 'rgba(74,222,128,.65)'],
+                    borderColor: [COMP, ANA, COND], borderWidth: 2, borderRadius: 8
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } }, scales: {
+                    x: { grid: { display: false }, title: { display: true, text: 'Kích thước crossbar' } },
+                    y: { grid, title: { display: true, text: 'Hiệu suất sử dụng (%)' }, min: 0, max: 100 }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Optane DC PMM — Báo cáo nghiên cứu</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #10171f;
+            --ink-soft: #3a4654;
+            --paper: #f4f6f7;
+            --panel: #ffffff;
+            --line: #d8dee3;
+            --teal: #0d6074;
+            /* accent chính */
+            --teal-dk: #093c49;
+            --optane: #1f7a9c;
+            /* PM-Optane (xanh) */
+            --ldram: #e07b39;
+            /* PM-LDRAM (cam) */
+            --rdram: #7ba23f;
+            /* PM-RDRAM (lục) */
+            --amber: #d9a441;
+            --shadow: 0 1px 2px rgba(16, 23, 31, .06), 0 8px 30px rgba(16, 23, 31, .06);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.62;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 24px
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            line-height: 1.15;
+            letter-spacing: -.01em
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        /* ---------- HERO ---------- */
+        header.hero {
+            background:
+                radial-gradient(900px 380px at 82% -10%, rgba(31, 122, 156, .16), transparent 60%),
+                linear-gradient(180deg, #0c2a33 0%, #0d3a47 58%, #0d6074 100%);
+            color: #eaf3f5;
+            padding: 64px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            color: #7fd0e0;
+            margin-bottom: 18px
+        }
+
+        header.hero h1 {
+            font-size: clamp(30px, 5.2vw, 54px);
+            font-weight: 700;
+            margin: 0 0 18px;
+            color: #fff;
+            max-width: 18ch
+        }
+
+        .subtitle {
+            font-size: clamp(16px, 2.2vw, 20px);
+            color: #bfe0e8;
+            max-width: 62ch;
+            margin: 0 0 26px
+        }
+
+        .paper-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            font-size: 13.5px;
+            color: #9fcdd8;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 42px
+        }
+
+        .paper-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .paper-meta span::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #46b6cc
+        }
+
+        /* latency ladder = signature */
+        .ladder {
+            background: rgba(255, 255, 255, .05);
+            border-top: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(2px);
+            padding: 26px 0 30px
+        }
+
+        .ladder-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: #8fc6d4;
+            margin: 0 0 16px
+        }
+
+        .ladder-track {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            gap: 0;
+            height: 96px
+        }
+
+        .tier {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            padding-bottom: 30px
+        }
+
+        .tier .bar {
+            margin: 0 5px;
+            border-radius: 5px 5px 0 0;
+            background: linear-gradient(180deg, #2a8ba6, #0d4150)
+        }
+
+        .tier.dram .bar {
+            background: linear-gradient(180deg, #f0a368, #e07b39)
+        }
+
+        .tier.optane .bar {
+            background: linear-gradient(180deg, #46b6cc, #1f7a9c);
+            box-shadow: 0 0 0 2px rgba(127, 208, 224, .5)
+        }
+
+        .tier .lbl {
+            font-size: 12px;
+            color: #cfe7ec;
+            margin-top: 8px;
+            font-weight: 600
+        }
+
+        .tier .lat {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #8fc6d4
+        }
+
+        .tier.optane .lbl {
+            color: #bff0fb
+        }
+
+        .tier .pin {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: #7fd0e0;
+            white-space: nowrap
+        }
+
+        /* ---------- SECTIONS ---------- */
+        section {
+            padding: 62px 0
+        }
+
+        section:nth-of-type(even) {
+            background: #eef1f2
+        }
+
+        .sec-no {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--teal);
+            letter-spacing: .14em;
+            font-weight: 700
+        }
+
+        h2 {
+            font-size: clamp(24px, 3.6vw, 34px);
+            margin: 8px 0 14px;
+            color: var(--ink)
+        }
+
+        .lead {
+            font-size: 16.5px;
+            color: var(--ink-soft);
+            max-width: 70ch;
+            margin: 0 0 30px
+        }
+
+        h3 {
+            font-size: 20px;
+            margin: 34px 0 10px;
+            color: var(--teal-dk)
+        }
+
+        p {
+            margin: 0 0 14px
+        }
+
+        a {
+            color: var(--teal)
+        }
+
+        /* number strip */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin: 6px 0 4px
+        }
+
+        .stat {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px 18px 16px;
+            box-shadow: var(--shadow)
+        }
+
+        .stat .v {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 30px;
+            color: var(--optane);
+            line-height: 1
+        }
+
+        .stat .v small {
+            font-size: 15px;
+            color: var(--ink-soft);
+            font-weight: 600
+        }
+
+        .stat .k {
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            margin-top: 7px;
+            line-height: 1.4
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin: 22px 0
+        }
+
+        .chart-card .cap {
+            font-size: 13px;
+            color: var(--ink-soft);
+            margin-top: 14px;
+            border-top: 1px dashed var(--line);
+            padding-top: 12px
+        }
+
+        .chart-box {
+            position: relative;
+            height: 340px
+        }
+
+        .chart-box.sm {
+            height: 300px
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px
+        }
+
+        @media(max-width:760px) {
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+
+            .chart-box {
+                height: 300px
+            }
+        }
+
+        /* observation chip */
+        .obs {
+            display: flex;
+            gap: 13px;
+            background: linear-gradient(180deg, #fbfcfc, #f4f7f8);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--teal);
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin: 12px 0
+        }
+
+        .obs .n {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--teal);
+            font-size: 13px;
+            white-space: nowrap
+        }
+
+        .obs .t {
+            font-size: 14.5px
+        }
+
+        ul.clean {
+            margin: 6px 0 16px;
+            padding-left: 0;
+            list-style: none
+        }
+
+        ul.clean li {
+            position: relative;
+            padding-left: 24px;
+            margin: 8px 0;
+            font-size: 15px
+        }
+
+        ul.clean li::before {
+            content: "▸";
+            position: absolute;
+            left: 4px;
+            color: var(--teal);
+            font-size: 13px;
+            top: 1px
+        }
+
+        /* diagram shared */
+        .diagram {
+            width: 100%;
+            height: auto;
+            display: block
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            margin-top: 14px
+        }
+
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .sw {
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
+            display: inline-block
+        }
+
+        /* mode compare */
+        .modes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px
+        }
+
+        @media(max-width:760px) {
+            .modes {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .mode {
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow)
+        }
+
+        .mode.mem {
+            background: linear-gradient(180deg, #fff, #fdf4ec);
+            border: 1px solid #f1d9c4
+        }
+
+        .mode.app {
+            background: linear-gradient(180deg, #fff, #eaf4f8);
+            border: 1px solid #c9e2ec
+        }
+
+        .mode h4 {
+            font-size: 18px;
+            margin: 0 0 4px
+        }
+
+        .mode .tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: .1em;
+            text-transform: uppercase
+        }
+
+        .mode.mem .tag {
+            color: var(--ldram)
+        }
+
+        .mode.app .tag {
+            color: var(--optane)
+        }
+
+        .mode ul {
+            margin: 12px 0 0;
+            padding-left: 18px;
+            font-size: 14px
+        }
+
+        .mode ul li {
+            margin: 6px 0
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin: 10px 0
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        th {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--teal-dk);
+            background: #eef3f4;
+            font-size: 13px
+        }
+
+        td.mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px
+        }
+
+        tr:hover td {
+            background: #f7fafb
+        }
+
+        .flow-note {
+            background: #fdf8ec;
+            border: 1px solid #ecd9a8;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 14px;
+            color: #6b5320;
+            margin: 16px 0
+        }
+
+        .flow-note b {
+            color: #5a4413
+        }
+
+        footer {
+            background: #0c2a33;
+            color: #bfe0e8;
+            padding: 40px 0;
+            font-size: 13.5px
+        }
+
+        footer a {
+            color: #7fd0e0
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity .6s ease, transform .6s ease
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .reveal {
+                opacity: 1;
+                transform: none;
+                transition: none
+            }
+        }
+
+        .toc {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px
+        }
+
+        .toc a {
+            font-size: 12.5px;
+            font-family: 'JetBrains Mono', monospace;
+            text-decoration: none;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .16);
+            color: #cfe7ec;
+            padding: 6px 11px;
+            border-radius: 8px
+        }
+
+        .toc a:hover {
+            background: rgba(255, 255, 255, .18)
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="hero">
+        <div class="wrap">
+            <div class="eyebrow">Báo cáo nghiên cứu · Bộ nhớ phi bay hơi (NVMM)</div>
+            <h1>Đo lường hiệu năng Intel Optane DC Persistent Memory Module</h1>
+            <p class="subtitle">Phân tích thực nghiệm đầu tiên trên NVDIMM thương mại — một tầng bộ nhớ hoàn toàn mới
+                nằm giữa DRAM và SSD. Tổng hợp ~330 giờ chạy máy trên 6 cấu hình, hàng chục benchmark vi mô và vĩ mô.
+            </p>
+            <div class="paper-meta">
+                <span>Izraelevitz, Yang, Zhang et al.</span>
+                <span>UC San Diego · NVSL</span>
+                <span>arXiv:1903.05714v3 (2019)</span>
+            </div>
+            <nav class="toc">
+                <a href="#tong-quan">01 Tổng quan</a>
+                <a href="#kien-truc">02 Kiến trúc</a>
+                <a href="#che-do">03 Hai chế độ</a>
+                <a href="#co-ban">04 Hiệu năng cơ bản</a>
+                <a href="#main-mem">05 Bộ nhớ chính</a>
+                <a href="#storage">06 Lưu trữ</a>
+                <a href="#pmem">07 Bộ nhớ bền</a>
+                <a href="#obs">08 Tổng kết</a>
+            </nav>
+        </div>
+        <div class="ladder">
+            <div class="wrap">
+                <p class="ladder-title">◂ Nhanh hơn · Phân tầng độ trễ truy cập (thang log) · Lớn hơn ▸</p>
+                <div class="ladder-track" id="ladder"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 01 TỔNG QUAN -->
+    <section id="tong-quan">
+        <div class="wrap reveal">
+            <div class="sec-no">01 / TỔNG QUAN</div>
+            <h2>Optane DC là gì và tại sao quan trọng</h2>
+            <p class="lead">Sau gần một thập kỷ chờ đợi, Intel phát hành mô-đun bộ nhớ phi bay hơi (NVDIMM) thương mại
+                đầu tiên có thể mở rộng quy mô. Optane DC PMM cắm trực tiếp lên bus bộ nhớ, hỗ trợ truy cập theo byte
+                với độ trễ cỡ DRAM nhưng dữ liệu vẫn tồn tại sau khi mất điện.</p>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="v">346<small> ns</small></div>
+                    <div class="k">Độ trễ trung bình — cao hơn DRAM nhưng thấp hơn nhiều so với SSD</div>
+                </div>
+                <div class="stat">
+                    <div class="v">6.6<small> GB/s</small></div>
+                    <div class="k">Băng thông đọc tối đa của <b>một</b> PMM (ghi chỉ 2.3 GB/s)</div>
+                </div>
+                <div class="stat">
+                    <div class="v">256<small> B</small></div>
+                    <div class="k">Kích thước khối truy cập nội bộ — gốc rễ của khuếch đại ghi</div>
+                </div>
+                <div class="stat">
+                    <div class="v">3<small> TB</small></div>
+                    <div class="k">Dung lượng Optane trên máy thử nghiệm (2 socket)</div>
+                </div>
+                <div class="stat">
+                    <div class="v">2.9<small>×</small></div>
+                    <div class="k">Chênh lệch đọc/ghi của một PMM (DRAM chỉ 1.3×)</div>
+                </div>
+                <div class="stat">
+                    <div class="v">~330<small> h</small></div>
+                    <div class="k">Tổng thời gian chạy máy để thu thập toàn bộ số liệu</div>
+                </div>
+            </div>
+
+            <h3>Bốn vai trò được khảo sát</h3>
+            <ul class="clean">
+                <li><b>Bộ nhớ chính có cache (cached / Memory mode):</b> Optane đóng vai DRAM dung lượng lớn, dùng DRAM
+                    làm cache trong suốt.</li>
+                <li><b>Bộ nhớ chính không cache (uncached):</b> phơi bày hiệu năng thô của media Optane, không có DRAM
+                    che giấu.</li>
+                <li><b>Thiết bị lưu trữ (App Direct + file system):</b> chạy hệ thống tập tin (Ext4-DAX, XFS-DAX, NOVA)
+                    trên Optane.</li>
+                <li><b>Bộ nhớ bền không gian người dùng (PMEM):</b> ứng dụng <span class="mono">mmap</span> trực tiếp và
+                    tự đảm bảo nhất quán bằng load/store + flush.</li>
+            </ul>
+            <p>Kết luận xuyên suốt: Optane <b>không phải DRAM</b>. Độ trễ cao hơn ~3×, băng thông thấp hơn, và đặc biệt
+                <b>bất đối xứng đọc/ghi</b> mạnh. Càng tích hợp sâu Optane vào tầng phần mềm (phần cứng DIMM thay vì
+                SSD, file system tối ưu NVMM, hoặc viết lại ứng dụng) thì lợi ích càng lớn.
+            </p>
+        </div>
+    </section>
+
+    <!-- 02 KIẾN TRÚC -->
+    <section id="kien-truc">
+        <div class="wrap reveal">
+            <div class="sec-no">02 / KIẾN TRÚC PHẦN CỨNG</div>
+            <h2>Optane gắn vào hệ thống như thế nào</h2>
+            <p class="lead">Mỗi CPU Cascade Lake có 2 bộ điều khiển bộ nhớ tích hợp (iMC), mỗi iMC quản 3 kênh ⇒ tối đa
+                6 PMM/socket. Giao tiếp qua giao thức DDR-T: tương thích cơ–điện với DDR4 nhưng cho phép độ trễ biến
+                thiên (vì Optane không có độ trễ tất định).</p>
+
+            <div class="card chart-card">
+                <svg viewBox="0 0 920 360" class="diagram" role="img"
+                    aria-label="Sơ đồ CPU socket tới 6 Optane PMM qua iMC và miền ADR">
+                    <defs>
+                        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                            <path d="M0,0 L9,4.5 L0,9 z" fill="#0d6074" />
+                        </marker>
+                    </defs>
+                    <!-- CPU -->
+                    <rect x="40" y="120" width="150" height="120" rx="12" fill="#0d3a47" />
+                    <text x="115" y="158" fill="#eaf3f5" font-family="Space Grotesk" font-size="17" font-weight="700"
+                        text-anchor="middle">CPU Socket</text>
+                    <text x="115" y="180" fill="#9fcdd8" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">Cascade Lake</text>
+                    <text x="115" y="198" fill="#9fcdd8" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">24 cores</text>
+                    <text x="115" y="222" fill="#7fd0e0" font-family="JetBrains Mono" font-size="10.5"
+                        text-anchor="middle">L3 33 MB chia sẻ</text>
+
+                    <!-- ADR domain box -->
+                    <rect x="250" y="40" width="430" height="280" rx="14" fill="none" stroke="#d9a441" stroke-width="2"
+                        stroke-dasharray="7 5" />
+                    <text x="265" y="62" fill="#9a7320" font-family="JetBrains Mono" font-size="12"
+                        font-weight="700">MIỀN ADR (đảm bảo bền vững khi mất điện · &lt;100µs)</text>
+
+                    <!-- iMC 0 -->
+                    <rect x="280" y="90" width="120" height="70" rx="10" fill="#136074" />
+                    <text x="340" y="120" fill="#fff" font-family="Space Grotesk" font-size="14" font-weight="700"
+                        text-anchor="middle">iMC 0</text>
+                    <text x="340" y="140" fill="#bfe0e8" font-family="JetBrains Mono" font-size="10"
+                        text-anchor="middle">3 kênh</text>
+                    <!-- iMC 1 -->
+                    <rect x="280" y="200" width="120" height="70" rx="10" fill="#136074" />
+                    <text x="340" y="230" fill="#fff" font-family="Space Grotesk" font-size="14" font-weight="700"
+                        text-anchor="middle">iMC 1</text>
+                    <text x="340" y="250" fill="#bfe0e8" font-family="JetBrains Mono" font-size="10"
+                        text-anchor="middle">3 kênh</text>
+
+                    <!-- channels -->
+                    <g stroke="#0d6074" stroke-width="2" marker-end="url(#ar)">
+                        <line x1="190" y1="180" x2="278" y2="125" />
+                        <line x1="190" y1="180" x2="278" y2="235" />
+                    </g>
+                    <text x="225" y="150" fill="#3a4654" font-family="JetBrains Mono" font-size="10">DDR-T</text>
+
+                    <!-- PMMs -->
+                    <g>
+                        <rect x="430" y="78" width="230" height="30" rx="6" fill="#eaf4f8" stroke="#1f7a9c" />
+                        <rect x="430" y="116" width="230" height="30" rx="6" fill="#eaf4f8" stroke="#1f7a9c" />
+                        <rect x="430" y="200" width="230" height="30" rx="6" fill="#eaf4f8" stroke="#1f7a9c" />
+                        <rect x="430" y="238" width="230" height="30" rx="6" fill="#eaf4f8" stroke="#1f7a9c" />
+                    </g>
+                    <text x="545" y="98" fill="#15557f" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">Optane PMM 256 GB</text>
+                    <text x="545" y="136" fill="#15557f" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">Optane PMM 256 GB</text>
+                    <text x="545" y="220" fill="#15557f" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">Optane PMM 256 GB</text>
+                    <text x="545" y="258" fill="#15557f" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">… 6 PMM / socket</text>
+                    <g stroke="#1f7a9c" stroke-width="1.6">
+                        <line x1="400" y1="110" x2="430" y2="93" />
+                        <line x1="400" y1="120" x2="430" y2="131" />
+                        <line x1="400" y1="225" x2="430" y2="215" />
+                        <line x1="400" y1="235" x2="430" y2="253" />
+                    </g>
+
+                    <!-- capacity -->
+                    <rect x="710" y="120" width="170" height="120" rx="12" fill="#0d6074" />
+                    <text x="795" y="160" fill="#fff" font-family="Space Grotesk" font-size="26" font-weight="700"
+                        text-anchor="middle">3 TB</text>
+                    <text x="795" y="185" fill="#bfe0e8" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">2 socket × 6 ×</text>
+                    <text x="795" y="202" fill="#bfe0e8" font-family="JetBrains Mono" font-size="11"
+                        text-anchor="middle">256 GB</text>
+                    <line x1="660" y1="180" x2="708" y2="180" stroke="#0d6074" stroke-width="2" marker-end="url(#ar)" />
+                </svg>
+                <div class="cap"><b>Miền ADR</b> đảm bảo store nào đã chạm tới iMC sẽ được ghi xuống NVDIMM khi mất
+                    điện. Quan trọng: <b>cache CPU không nằm trong miền ADR</b> — store chỉ bền sau khi rời cache và tới
+                    iMC (cần lệnh flush + fence).</div>
+            </div>
+
+            <h3>Luồng xử lý bên trong DIMM & nguồn gốc khuếch đại ghi</h3>
+            <p>Khi yêu cầu truy cập tới DIMM, một bộ điều khiển trên-DIMM xử lý rồi dịch địa chỉ qua bảng AIT (Address
+                Indirection Table) để cân bằng hao mòn (wear-leveling). Điểm mấu chốt: <b>granularity của media Optane
+                    là 256 B</b>, trong khi CPU load/store ở mức 64 B.</p>
+
+            <div class="card chart-card">
+                <svg viewBox="0 0 920 200" class="diagram" role="img"
+                    aria-label="Luồng dữ liệu trong DIMM và khuếch đại ghi 64B thành 256B read-modify-write">
+                    <defs>
+                        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                            <path d="M0,0 L9,4.5 L0,9 z" fill="#3a4654" />
+                        </marker>
+                    </defs>
+                    <g font-family="Space Grotesk" font-size="13" font-weight="600" text-anchor="middle">
+                        <rect x="20" y="70" width="120" height="60" rx="10" fill="#e07b39" /><text x="80" y="96"
+                            fill="#fff">CPU load/store</text><text x="80" y="114" fill="#fff"
+                            font-family="JetBrains Mono" font-size="10">64 B</text>
+                        <rect x="190" y="70" width="130" height="60" rx="10" fill="#136074" /><text x="255" y="96"
+                            fill="#fff">Bộ điều khiển</text><text x="255" y="114" fill="#bfe0e8"
+                            font-family="JetBrains Mono" font-size="10">trên-DIMM</text>
+                        <rect x="370" y="70" width="130" height="60" rx="10" fill="#0d3a47" /><text x="435" y="96"
+                            fill="#fff">Dịch AIT</text><text x="435" y="114" fill="#9fcdd8" font-family="JetBrains Mono"
+                            font-size="10">wear-leveling</text>
+                        <rect x="550" y="70" width="140" height="60" rx="10" fill="#1f7a9c" /><text x="620" y="96"
+                            fill="#fff">Media Optane</text><text x="620" y="114" fill="#bfe0e8"
+                            font-family="JetBrains Mono" font-size="10">khối 256 B</text>
+                        <rect x="740" y="55" width="160" height="90" rx="10" fill="#fdf4ec" stroke="#e07b39" />
+                        <text x="820" y="84" fill="#a8531a" font-size="12">Ghi &lt; 256 B ⇒</text>
+                        <text x="820" y="104" fill="#a8531a" font-size="12" font-weight="700">read-modify-write</text>
+                        <text x="820" y="124" fill="#a8531a" font-family="JetBrains Mono" font-size="10">khuếch đại
+                            ghi</text>
+                    </g>
+                    <g stroke="#3a4654" stroke-width="2" marker-end="url(#ar2)">
+                        <line x1="140" y1="100" x2="188" y2="100" />
+                        <line x1="320" y1="100" x2="368" y2="100" />
+                        <line x1="500" y1="100" x2="548" y2="100" />
+                        <line x1="690" y1="100" x2="738" y2="100" />
+                    </g>
+                </svg>
+                <div class="cap">Mọi ghi nhỏ hơn 256 B đều biến thành thao tác đọc–sửa–ghi cả khối 256 B ⇒ hao mòn và
+                    tốn năng lượng. Đây là lý do <b>nên truy cập ≥ 256 B</b> (Observation 6).</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03 HAI CHẾ ĐỘ -->
+    <section id="che-do">
+        <div class="wrap reveal">
+            <div class="sec-no">03 / HAI CHẾ ĐỘ HOẠT ĐỘNG</div>
+            <h2>Memory mode vs. App Direct mode</h2>
+            <p class="lead">Mỗi PMM có thể cấu hình ở một trong hai chế độ (hoặc phân vùng cả hai). Đây là quyết định
+                kiến trúc cốt lõi: đánh đổi giữa dung lượng dễ dùng (bay hơi) và lưu trữ bền (cần phần mềm nhận biết).
+            </p>
+            <div class="modes">
+                <div class="mode mem">
+                    <div class="tag">Hai tầng · bay hơi</div>
+                    <h4>Memory mode (cached)</h4>
+                    <p style="font-size:14px;color:var(--ink-soft);margin:8px 0 0">DRAM cùng iMC đóng vai <b>cache ánh
+                            xạ trực tiếp, ghi sau (write-back)</b> cho Optane. Cache line 64 B, do iMC quản trong suốt.
+                        OS chỉ thấy một vùng nhớ lớn hơn.</p>
+                    <ul>
+                        <li>Không bền vững (mất điện ⇒ mất dữ liệu chưa ghi xuống)</li>
+                        <li>Che giấu độ trễ tốt nếu working set vừa DRAM</li>
+                        <li>Dùng để có RAM dung lượng cực lớn (1.5 TB/socket)</li>
+                    </ul>
+                </div>
+                <div class="mode app">
+                    <div class="tag">Một tầng · bền vững</div>
+                    <h4>App Direct mode (uncached)</h4>
+                    <p style="font-size:14px;color:var(--ink-soft);margin:8px 0 0">Optane phơi bày như thiết bị bộ nhớ
+                        bền riêng, <b>không có DRAM cache</b>. Truy cập qua file system (DAX) hoặc <span
+                            class="mono">mmap</span> + load/store với lệnh thứ tự để đảm bảo nhất quán sau sự cố.</p>
+                    <ul>
+                        <li>Bền vững — nền tảng cho hệ thống lưu trữ</li>
+                        <li>Phơi bày hiệu năng thô của media</li>
+                        <li>Cần phần mềm tự đảm bảo crash-consistency</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Sáu cấu hình thực nghiệm</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cấu hình</th>
+                        <th>DRAM</th>
+                        <th>NVDIMM</th>
+                        <th>Bền vững</th>
+                        <th>Dung lượng/socket</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="mono">MM-LDRAM</td>
+                        <td>Memory</td>
+                        <td>—</td>
+                        <td>Không</td>
+                        <td class="mono">192 GB (chuẩn đối chứng)</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">MM-Optane-Cached</td>
+                        <td>Cache</td>
+                        <td>Memory</td>
+                        <td>Không</td>
+                        <td class="mono">1.5 TB</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">MM-Optane-Uncached</td>
+                        <td>Memory</td>
+                        <td>App Direct</td>
+                        <td>Không</td>
+                        <td class="mono">1.5 TB</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">PM-Optane</td>
+                        <td>Memory</td>
+                        <td>App Direct</td>
+                        <td>Có (fsdax)</td>
+                        <td class="mono">1.5 TB</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">PM-LDRAM / PM-RDRAM</td>
+                        <td colspan="2">DRAM giả lập PMEM (local / remote)</td>
+                        <td>Giả lập</td>
+                        <td class="mono">80 GB</td>
+                    </tr>
+                    <tr>
+                        <td class="mono">SSD-Optane / SSD-SATA</td>
+                        <td colspan="2">SSD nền dưới file system (baseline)</td>
+                        <td>Có</td>
+                        <td class="mono">375 GB / 1.6 TB</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="flow-note"><b>Vì sao có PM-LDRAM / PM-RDRAM?</b> Suốt một thập kỷ qua, giới nghiên cứu giả lập
+                NVMM bằng cách "giả vờ DRAM là bền" (local) hoặc dùng DRAM trên NUMA node xa để mô phỏng độ trễ
+                (remote). Bài báo dùng hai cấu hình này để so sánh: phương pháp giả lập cũ <b>đánh giá quá lạc quan</b>
+                so với Optane thật.</div>
+        </div>
+    </section>
+
+    <!-- 04 HIỆU NĂNG CƠ BẢN -->
+    <section id="co-ban">
+        <div class="wrap reveal">
+            <div class="sec-no">04 / HIỆU NĂNG CƠ BẢN</div>
+            <h2>Độ trễ, băng thông và sự bất đối xứng</h2>
+            <p class="lead">Khác biệt cốt lõi giữa Optane và DRAM: độ trễ dài hơn, băng thông thấp hơn, và hiệu năng
+                load/store bất đối xứng. Truy cập tuần tự tốt hơn ngẫu nhiên đáng kể do logic gộp yêu cầu trên-DIMM.</p>
+
+            <div class="grid2">
+                <div class="card chart-card">
+                    <h3 style="margin-top:0">Độ trễ đọc khi cache lạnh (ns)</h3>
+                    <div class="chart-box sm"><canvas id="latChart"></canvas></div>
+                    <div class="cap">Đọc ngẫu nhiên Optane <b>305 ns</b> (~3× DRAM); tuần tự chỉ <b>169 ns</b> nhờ gộp 4
+                        yêu cầu thành một truy cập 256 B (Obs 1 &amp; 2). Store tới miền ADR: 94 ns vs 86 ns của DRAM —
+                        gần như tương đương vì được ADR che.</div>
+                </div>
+                <div class="card chart-card">
+                    <h3 style="margin-top:0">Băng thông tối đa (GB/s)</h3>
+                    <div class="chart-box sm"><canvas id="bwChart"></canvas></div>
+                    <div class="cap">Một PMM: đọc 6.6 / ghi 2.3 (lệch 2.9×). Sáu PMM xen kẽ: đọc 39.4 / ghi 13.9 (Obs
+                        4). Đọc co giãn theo số luồng tới ~17 luồng; ghi <b>bão hòa chỉ với 4 luồng</b> (Obs 5).</div>
+                </div>
+            </div>
+
+            <div class="card chart-card">
+                <h3 style="margin-top:0">Băng thông theo kích thước truy cập — "đầu gối" tại 256 B</h3>
+                <div class="chart-box"><canvas id="accChart"></canvas></div>
+                <div class="cap">Băng thông tăng nhanh tới 256 B rồi đi ngang: đọc đạt đỉnh ~2.8 GB/s, ghi ~1.5 GB/s
+                    (một DIMM, một luồng). Truy cập &lt; 256 B lãng phí băng thông vì vẫn tốn độ trễ như một truy cập
+                    256 B đầy đủ. Xen kẽ 6 DIMM cải thiện đỉnh đọc 5.8× và ghi 5.6× — đúng bằng số DIMM, cho thấy giới
+                    hạn băng thông là <b>trên mỗi DIMM</b>.</div>
+            </div>
+
+            <div class="obs"><span class="n">Obs 7</span><span class="t">Optane nhạy với mẫu truy cập hơn DRAM rất
+                    nhiều. Workload <b>trộn đọc–ghi</b> làm tổn hại Optane mạnh: DRAM cục bộ vượt Optane tới <b>12×</b>,
+                    DRAM xa tới 7.5×.</span></div>
+            <div class="obs"><span class="n">Obs 8</span><span class="t">Băng thông tuần tự cao hơn ngẫu nhiên ~4× —
+                    logic gộp yêu cầu giúp truy cập tuần tự né được chi phí khuếch đại ghi của khối 256 B.</span></div>
+        </div>
+    </section>
+
+    <!-- 05 BỘ NHỚ CHÍNH -->
+    <section id="main-mem">
+        <div class="wrap reveal">
+            <div class="sec-no">05 / OPTANE LÀM BỘ NHỚ CHÍNH</div>
+            <h2>DRAM cache có che được Optane không?</h2>
+            <p class="lead">Khi dùng Optane như RAM dung lượng lớn, câu hỏi là: cache DRAM hiệu quả tới đâu? Câu trả lời
+                phụ thuộc mạnh vào loại workload và việc working set có vừa cache hay không.</p>
+
+            <div class="card chart-card">
+                <h3 style="margin-top:0">SPEC CPU 2017 — tốc độ so với DRAM (MM-LDRAM = 1.0)</h3>
+                <div class="chart-box"><canvas id="specChart"></canvas></div>
+                <div class="cap">Với workload <b>số nguyên (INT)</b>: cached Optane <b>nhanh ngang DRAM</b>, uncached
+                    chậm 38%. Với <b>dấu phẩy động (FP)</b>: cached giảm 15% (nghi do giới hạn băng thông), uncached
+                    giảm tới 61%. Working set SPEC đủ nhỏ để vừa cache DRAM (Obs 9).</div>
+            </div>
+
+            <h3>Kho key-value lớn (Memcached &amp; Redis, dữ liệu 96 GB)</h3>
+            <div class="grid2">
+                <div class="card chart-card">
+                    <div class="chart-box sm"><canvas id="kvChart"></canvas></div>
+                    <div class="cap">Thay DRAM bằng Optane uncached: Memcached giảm 20.1%, Redis giảm 23.0%. Bật cache
+                        DRAM (như triển khai thực tế) chỉ còn giảm 8.6–19.2%.</div>
+                </div>
+                <div class="card">
+                    <h4 style="margin-top:0;font-family:'Space Grotesk'">Đánh đổi cốt lõi: mật độ</h4>
+                    <p style="font-size:14.5px">Dù mất chút hiệu năng, Optane <b>đặc hơn rất nhiều</b>: một socket chứa
+                        được 192 GB DRAM nhưng <b>1.5 TB Optane</b>. Nhờ đó có thể chạy những workload <b>không thể vừa
+                            trong DRAM</b>.</p>
+                    <div class="obs" style="margin-bottom:0"><span class="n">Obs 10</span><span class="t">Băng thông
+                            thấp của Optane có thể bị bão hòa bởi ứng dụng đa luồng thực tế (PARSEC: facesim,
+                            fluidanimate, x264…), gây overhead khi dùng uncached làm RAM.</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 06 LƯU TRỮ -->
+    <section id="storage">
+        <div class="wrap reveal">
+            <div class="sec-no">06 / OPTANE LÀM LƯU TRỮ</div>
+            <h2>Hệ thống tập tin trên bộ nhớ bền</h2>
+            <p class="lead">Dùng Optane ở App Direct mode làm thiết bị <span class="mono">/dev/pmem</span>, chạy file
+                system bên trên. So sánh 7 cấu hình file system trên Optane với SSD-Optane và SSD-SATA. Thông điệp lớn:
+                <b>thiết kế phần mềm riêng cho NVMM mới khai thác hết Optane</b>.
+            </p>
+
+            <div class="card chart-card">
+                <h3 style="margin-top:0">Throughput ứng dụng (RocksDB) theo file system — kops/s</h3>
+                <div class="chart-box"><canvas id="fsChart"></canvas></div>
+                <div class="cap">Workload ghi-nhiều với nhiều lệnh sync. File system thường (Ext4/XFS) phải chịu chi phí
+                    flush lớn; <b>NOVA</b> và <b>NOVA-Relaxed</b> — được thiết kế riêng cho NVMM — nhờ cơ chế sync tối
+                    ưu nên vượt trội. NOVA-Relaxed cho phép ghi tại chỗ (in-place) nên nhanh hơn nữa.</div>
+            </div>
+
+            <div class="grid2">
+                <div class="card">
+                    <h4 style="margin-top:0;font-family:'Space Grotesk'">DAX vs. page cache</h4>
+                    <p style="font-size:14.5px">File system DAX bỏ qua page cache, truy cập thẳng Optane. Nhưng với
+                        workload đọc-nhiều, <b>file system non-DAX đôi khi nhanh hơn</b> vì vẫn tận dụng page cache DRAM
+                        (DRAM nhanh hơn Optane). Đây là lý do bản Ext4 thường thắng bản DAX cho MongoDB.</p>
+                    <div class="obs" style="margin-bottom:0"><span class="n">Obs 11</span><span class="t">Non-DAX có thể
+                            vượt DAX trên Optane nhờ page cache DRAM che độ trễ đọc.</span></div>
+                </div>
+                <div class="card">
+                    <h4 style="margin-top:0;font-family:'Space Grotesk'">Giả lập DRAM nói dối</h4>
+                    <p style="font-size:14.5px">Trên PM-Optane thật, độ trễ thao tác tập tin tăng từ 3.3% (XFS-DAX) tới
+                        156% (NOVA) so với DRAM. Cơ chế copy-on-write của NOVA — vốn rẻ khi giả lập bằng DRAM — trở nên
+                        đắt trên Optane thật.</p>
+                    <div class="obs" style="margin-bottom:0"><span class="n">Obs 13</span><span class="t">Ghi ngẫu nhiên
+                            nhỏ tạo khác biệt lớn giữa giả lập DRAM và Optane thật (fileserver gây khuếch đại
+                            ghi).</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 07 BỘ NHỚ BỀN -->
+    <section id="pmem">
+        <div class="wrap reveal">
+            <div class="sec-no">07 / OPTANE LÀM BỘ NHỚ BỀN (PMEM)</div>
+            <h2>Persistence ở không gian người dùng</h2>
+            <p class="lead">Trường hợp dùng thú vị nhất: ứng dụng <span class="mono">mmap</span> trực tiếp, dùng
+                load/store + flush để tự đảm bảo bền vững, <b>bỏ qua cả kernel lẫn file system</b>. Phức tạp hơn nhưng
+                tiềm năng tăng tốc lớn hơn nhiều.</p>
+
+            <div class="card chart-card">
+                <svg viewBox="0 0 920 150" class="diagram" role="img"
+                    aria-label="So sánh đường đi qua file system và đường mmap trực tiếp user-space">
+                    <defs>
+                        <marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                            <path d="M0,0 L9,4.5 L0,9 z" fill="#7ba23f" />
+                        </marker>
+                        <marker id="ar4" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                            <path d="M0,0 L9,4.5 L0,9 z" fill="#1f7a9c" />
+                        </marker>
+                    </defs>
+                    <g font-family="Space Grotesk" font-size="12.5" font-weight="600" text-anchor="middle">
+                        <rect x="20" y="20" width="120" height="44" rx="9" fill="#0d3a47" /><text x="80" y="47"
+                            fill="#fff">Ứng dụng</text>
+                        <!-- path A file system -->
+                        <rect x="220" y="12" width="120" height="36" rx="8" fill="#eef5e6" stroke="#7ba23f" /><text
+                            x="280" y="35" fill="#4d6b27">Kernel / VFS</text>
+                        <rect x="400" y="12" width="130" height="36" rx="8" fill="#eef5e6" stroke="#7ba23f" /><text
+                            x="465" y="35" fill="#4d6b27">File system (DAX)</text>
+                        <rect x="590" y="12" width="120" height="36" rx="8" fill="#eef5e6" stroke="#7ba23f" /><text
+                            x="650" y="35" fill="#4d6b27">Optane</text>
+                        <!-- path B mmap -->
+                        <rect x="400" y="92" width="170" height="40" rx="9" fill="#eaf4f8" stroke="#1f7a9c"
+                            stroke-width="2" /><text x="485" y="112" fill="#15557f">mmap + load/store</text><text
+                            x="485" y="127" fill="#1f7a9c" font-family="JetBrains Mono" font-size="9.5">PMDK · flush +
+                            fence</text>
+                        <rect x="630" y="92" width="120" height="40" rx="9" fill="#1f7a9c" /><text x="690" y="117"
+                            fill="#fff">Optane (bền)</text>
+                    </g>
+                    <g stroke="#7ba23f" stroke-width="2" marker-end="url(#ar3)">
+                        <line x1="140" y1="34" x2="218" y2="30" />
+                        <line x1="340" y1="30" x2="398" y2="30" />
+                        <line x1="530" y1="30" x2="588" y2="30" />
+                    </g>
+                    <g stroke="#1f7a9c" stroke-width="2.4" marker-end="url(#ar4)">
+                        <line x1="100" y1="64" x2="100" y2="112" />
+                        <line x1="100" y1="112" x2="398" y2="112" />
+                        <line x1="570" y1="112" x2="628" y2="112" />
+                    </g>
+                    <text x="250" y="80" fill="#7ba23f" font-family="JetBrains Mono" font-size="10">đường file-backed
+                        (qua kernel)</text>
+                    <text x="250" y="128" fill="#1f7a9c" font-family="JetBrains Mono" font-size="10">đường user-space
+                        (bỏ qua kernel & FS)</text>
+                </svg>
+                <div class="cap">Đường user-space (xanh) loại bỏ kernel và file system khỏi đường tới hạn của
+                    persistence.</div>
+            </div>
+
+            <div class="grid2">
+                <div class="card chart-card">
+                    <h3 style="margin-top:0">PMEM user-space vs. file-backed (kops/s)</h3>
+                    <div class="chart-box sm"><canvas id="pmemChart"></canvas></div>
+                    <div class="cap">Bản PMDK (user-space) của Redis và RocksDB vượt bản chạy trên file system
+                        NVMM-aware (NOVA-Relaxed). RocksDB-PMEM lãi <b>73% trên PM-Optane</b>; Redis lãi ít hơn vì có
+                        overhead network stack.</div>
+                </div>
+                <div class="card">
+                    <h4 style="margin-top:0;font-family:'Space Grotesk'">Mức tăng tốc theo độ tích hợp</h4>
+                    <p style="font-size:14.5px">Tổng hợp toàn bài (Figure 38): càng tích hợp sâu, càng nhanh. RocksDB
+                        viết lại để dùng persistent memtable nhanh <b>3.5×</b>; Redis-PMEM tăng ~20%.</p>
+                    <div class="obs"><span class="n">Obs 16</span><span class="t">File system NVMM gốc (NOVA) nhìn chung
+                            tốt hơn file system phổ thông được "vá", nhất là với workload sync nhiều.</span></div>
+                    <div class="obs" style="margin-bottom:0"><span class="n">Obs 23</span><span class="t">Hiệu năng cải
+                            thiện khi Optane càng được tích hợp sâu vào tầng lưu trữ — sửa đổi ở mức ứng dụng có thể
+                            mang lợi ích lớn.</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 08 TỔNG KẾT -->
+    <section id="obs">
+        <div class="wrap reveal">
+            <div class="sec-no">08 / TỔNG KẾT 23 QUAN SÁT</div>
+            <h2>Những phát hiện then chốt</h2>
+            <p class="lead">Bài báo rút ra 23 "observation". Dưới đây là các quan sát cô đọng nhất, nhóm theo chủ đề.
+            </p>
+
+            <h3>Đặc tính phần cứng</h3>
+            <div class="obs"><span class="n">Obs 1</span><span class="t">Đọc ngẫu nhiên Optane: <b>305 ns</b> (~3× DRAM
+                    cục bộ).</span></div>
+            <div class="obs"><span class="n">Obs 2</span><span class="t">Tuần tự nhanh hơn ngẫu nhiên ~2× ⇒ PMM gộp yêu
+                    cầu kề nhau thành một truy cập 256 B.</span></div>
+            <div class="obs"><span class="n">Obs 3</span><span class="t">Với truy cập nhỏ, <span
+                        class="mono">clflushopt</span> &amp; <span class="mono">clwb</span> tốt hơn <span
+                        class="mono">clflush</span> hay non-temporal store — minh chứng giá trị của các lệnh ISA
+                    mới.</span></div>
+            <div class="obs"><span class="n">Obs 4</span><span class="t">Sáu PMM xen kẽ: đọc tối đa <b>39.4 GB/s</b>,
+                    ghi <b>13.9 GB/s</b>.</span></div>
+            <div class="obs"><span class="n">Obs 6</span><span class="t">Băng thông phụ thuộc kích thước truy cập — nên
+                    dùng <b>≥ 256 B</b>.</span></div>
+
+            <h3>Bộ nhớ chính &amp; cache</h3>
+            <div class="obs"><span class="n">Obs 9</span><span class="t">Cache DRAM hiệu quả với working set nhỏ —
+                    workload vừa DRAM gần như không bị ảnh hưởng.</span></div>
+            <div class="obs"><span class="n">Obs 10</span><span class="t">Băng thông thấp của Optane có thể bị bão hòa
+                    bởi ứng dụng đa luồng thực tế.</span></div>
+
+            <h3>Lưu trữ &amp; bộ nhớ bền</h3>
+            <div class="obs"><span class="n">Obs 12</span><span class="t">Độ trễ dài của Optane khuếch đại những điểm
+                    thiếu hiệu quả nhỏ trong thiết kế file system (vd copy-on-write của NOVA).</span></div>
+            <div class="obs"><span class="n">Obs 14</span><span class="t">Ứng dụng thường chậm hơn trên Optane thật so
+                    với PMEM giả lập, và khoảng cách lớn dần khi file system càng nhanh.</span></div>
+            <div class="obs"><span class="n">Obs 15</span><span class="t">File system hướng-khối không nhất thiết chậm
+                    hơn bản DAX trong benchmark thực tế, nhất là workload đọc-nhiều.</span></div>
+            <div class="obs"><span class="n">Obs 19–20</span><span class="t">PMemKV trên Optane: đọc tuần tự gần ngang
+                    DRAM (chậm 2–15%); nhưng ghi chậm tới <b>2.05×</b>.</span></div>
+            <div class="obs"><span class="n">Obs 21</span><span class="t">WHISPER: PM-Optane tăng thời gian chạy trung
+                    bình <b>24%</b> so với PM-LDRAM.</span></div>
+
+            <h3>Kết luận của nhóm tác giả</h3>
+            <p>Optane DC tạo ra <b>tầng bộ nhớ mới đầu tiên</b> trong phân cấp kể từ DRAM. Ở chế độ cached nó cho hiệu
+                năng gần DRAM cho nhiều ứng dụng thực và tăng mạnh dung lượng RAM. Ở chế độ uncached + file system
+                NVMM-aware, nó tăng tốc lưu trữ đáng kể. Ứng dụng NVMM-aware ở user-space đạt lợi ích cao nhất. Tuy
+                nhiên, <b>nghiên cứu trước đây đã quá lạc quan</b> khi giả định Optane sẽ có hiệu năng tương đương DRAM
+                — còn nhiều việc phải làm để thích ứng các thiết kế với Optane thật.</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="wrap">
+            <p><b>Nguồn:</b> J. Izraelevitz, J. Yang, L. Zhang, et al., "Basic Performance Measurements of the Intel
+                Optane DC Persistent Memory Module", arXiv:1903.05714v3, UC San Diego NVSL, 2019.</p>
+            <p>Báo cáo trực quan này tổng hợp dữ liệu định lượng trực tiếp từ bài báo. Các biểu đồ tái dựng giá trị tiêu
+                biểu được trích trong văn bản và phần Observations; với số liệu chi tiết theo từng benchmark, xem các
+                hình gốc và thư mục <span class="mono">anc/</span> kèm bài báo.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ---- latency ladder (signature) ---- */
+        (function () {
+            const tiers = [
+                { n: 'L1/L2', lat: '~1–4 ns', h: 14, cls: '' },
+                { n: 'L3', lat: '~20 ns', h: 24, cls: '' },
+                { n: 'DRAM', lat: '81 ns', h: 40, cls: 'dram' },
+                { n: 'Optane', lat: '305 ns', h: 62, cls: 'optane', pin: 'TẦNG MỚI' },
+                { n: 'SSD Optane', lat: '~10 µs', h: 80, cls: '' },
+                { n: 'SSD SATA', lat: '~100 µs', h: 96, cls: '' },
+            ];
+            const el = document.getElementById('ladder');
+            tiers.forEach(t => {
+                const d = document.createElement('div');
+                d.className = 'tier ' + t.cls;
+                d.innerHTML = (t.pin ? `<span class="pin">▾ ${t.pin}</span>` : '') +
+                    `<div class="bar" style="height:${t.h}px"></div>` +
+                    `<div class="lbl">${t.n}</div><div class="lat">${t.lat}</div>`;
+                el.appendChild(d);
+            });
+        })();
+
+        /* ---- chart defaults ---- */
+        const C = { optane: '#1f7a9c', ldram: '#e07b39', rdram: '#7ba23f', teal: '#0d6074', ink: '#3a4654', grid: '#e2e7ea' };
+        Chart.defaults.font.family = "'Inter',sans-serif";
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = C.ink;
+        const baseScale = (yt) => ({
+            y: { beginAtZero: true, grid: { color: C.grid }, title: { display: !!yt, text: yt } },
+            x: { grid: { display: false } }
+        });
+        const reveal = (fn) => fn; // placeholder
+
+        function mk(id, cfg) { const c = document.getElementById(id); if (c) new Chart(c, cfg); }
+
+        /* latency */
+        mk('latChart', {
+            type: 'bar', data: {
+                labels: ['Đọc tuần tự', 'Đọc ngẫu nhiên'],
+                datasets: [
+                    { label: 'PM-LDRAM (DRAM)', data: [81, 81], backgroundColor: C.ldram },
+                    { label: 'PM-RDRAM (DRAM xa)', data: [140, 140], backgroundColor: C.rdram },
+                    { label: 'PM-Optane', data: [169, 305], backgroundColor: C.optane },
+                ]
+            }, options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }, scales: baseScale('ns')
+            }
+        });
+
+        /* bandwidth */
+        mk('bwChart', {
+            type: 'bar', data: {
+                labels: ['1 PMM · Đọc', '1 PMM · Ghi', '6 PMM · Đọc', '6 PMM · Ghi'],
+                datasets: [{
+                    label: 'Băng thông (GB/s)',
+                    data: [6.6, 2.3, 39.4, 13.9],
+                    backgroundColor: [C.optane, '#8fc2d4', C.optane, '#8fc2d4']
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } }, scales: baseScale('GB/s')
+            }
+        });
+
+        /* access size */
+        mk('accChart', {
+            type: 'line', data: {
+                labels: ['64 B', '128 B', '256 B', '512 B', '2 KB', '16 KB', '128 KB'],
+                datasets: [
+                    {
+                        label: 'Đọc (1 DIMM, 1 luồng)', data: [0.95, 1.5, 2.45, 2.6, 2.75, 2.7, 2.8],
+                        borderColor: C.optane, backgroundColor: 'rgba(31,122,156,.08)', tension: .35, fill: true, pointRadius: 3
+                    },
+                    {
+                        label: 'Ghi (1 DIMM, 1 luồng)', data: [0.45, 0.85, 1.35, 1.45, 1.5, 1.5, 1.5],
+                        borderColor: C.ldram, backgroundColor: 'rgba(224,123,57,.06)', tension: .35, fill: true, pointRadius: 3
+                    },
+                ]
+            }, options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    annotation: false
+                },
+                scales: baseScale('GB/s')
+            }
+        });
+
+        /* SPEC 2017 */
+        mk('specChart', {
+            type: 'bar', data: {
+                labels: ['INT (số nguyên)', 'FP (dấu phẩy động)'],
+                datasets: [
+                    { label: 'MM-Optane-Cached', data: [1.00, 0.85], backgroundColor: C.optane },
+                    { label: 'MM-Optane-Uncached', data: [0.62, 0.39], backgroundColor: '#9fc6d6' },
+                ]
+            }, options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.parsed.y.toFixed(2) + '× DRAM' } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true, max: 1.1, grid: { color: C.grid },
+                        title: { display: true, text: 'Tốc độ / DRAM (1.0 = ngang DRAM)' }
+                    }, x: { grid: { display: false } }
+                }
+            }
+        });
+
+        /* KV stores */
+        mk('kvChart', {
+            type: 'bar', data: {
+                labels: ['Memcached', 'Redis'],
+                datasets: [
+                    { label: 'MM-LDRAM (DRAM)', data: [100, 100], backgroundColor: C.ldram },
+                    { label: 'MM-Optane-Cached', data: [91.4, 80.8], backgroundColor: C.optane },
+                    { label: 'MM-Optane-Uncached', data: [79.9, 77.0], backgroundColor: '#9fc6d6' },
+                ]
+            }, options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.parsed.y + '%' } }
+                },
+                scales: baseScale('% throughput so với DRAM')
+            }
+        });
+
+        /* file systems RocksDB */
+        mk('fsChart', {
+            type: 'bar', data: {
+                labels: ['XFS', 'XFS-DAX', 'Ext4', 'Ext4-DJ', 'Ext4-DAX', 'NOVA', 'NOVA-Relaxed'],
+                datasets: [{
+                    label: 'RocksDB (PM-Optane) kops/s',
+                    data: [22, 14, 40, 38, 42, 98, 200],
+                    backgroundColor: ['#9fb0bb', '#9fb0bb', '#9fb0bb', '#9fb0bb', '#9fb0bb', C.optane, C.teal]
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } }, scales: baseScale('kops/s (tiêu biểu)')
+            }
+        });
+
+        /* pmem vs storage */
+        mk('pmemChart', {
+            type: 'bar', data: {
+                labels: ['Redis', 'RocksDB'],
+                datasets: [
+                    { label: 'File-backed (NOVA-Relaxed)', data: [112, 340], backgroundColor: C.rdram },
+                    { label: 'User-space PMEM (PMDK)', data: [118, 590], backgroundColor: C.optane },
+                ]
+            }, options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } }, scales: baseScale('kops/s (PM-Optane, tiêu biểu)')
+            }
+        });
+
+        /* scroll reveal */
+        (function () {
+            const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+        })();
+    </script>
+</body>
+
+</html>
