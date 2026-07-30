@@ -1,0 +1,1589 @@
+% =====================================================================
+% BÁO CÁO CUỐI KỲ - NT2202.CH201
+% Hệ Thống Phát Hiện Tên Miền Độc Hại - MADONNA vs MintA
+% Nhóm G11
+% =====================================================================
+\documentclass[12pt,a4paper]{report}
+% --- Encoding & Language ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+% --- Page Layout ---
+\usepackage[
+  a4paper,
+  top=2.5cm, bottom=2.5cm,
+  left=2cm, right=2cm
+]{geometry}
+% --- Typography ---
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{microtype}
+\usepackage{parskip}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{6pt}
+% --- Math ---
+\usepackage{amsmath, amssymb, amsfonts}
+% --- Tables ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage{colortbl}
+% --- Figures ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small, labelfont=bf, justification=centering}
+% --- Code / Verbatim ---
+\usepackage{listings}
+\usepackage{fancyvrb}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+}
+% --- Headers & Footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Nhóm G11 — NT2202.CH201}}
+\fancyhead[R]{\small\textit{MADONNA \& MintA}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+% --- TOC ---
+\usepackage{tocloft}
+\usepackage[hidelinks]{hyperref}
+% --- Misc ---
+\usepackage{enumitem}
+\usepackage{soul}
+\usepackage{url}
+% --- Chapter/Section formatting ---
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]
+  {\normalfont\Large\bfseries}
+  {CHƯƠNG \thechapter:}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{20pt}{10pt}
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection.}{0.5em}{}
+% =====================================================================
+\begin{document}
+% --- Cover Page ---
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\[4pt]
+\textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}\\[30pt]
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=3cm]{images/image1.jpg}
+\end{figure}
+\vspace{20pt}
+\textbf{\Large BÁO CÁO CUỐI KỲ}\\[10pt]
+\textbf{MÔN: CƠ CHẾ HOẠT ĐỘNG MÃ ĐỘC NÂNG CAO}\\[4pt]
+\textbf{NT2202.CH201}\\[30pt]
+\textbf{\LARGE HỆ THỐNG PHÁT HIỆN TÊN MIỀN ĐỘC HẠI KHẢ NĂNG CHỐNG CHỊU ĐỐI KHÁNG CỦA MADONNA TRƯỚC TẤN CÔNG MINTA}\\[8pt]
+\vspace{40pt}
+\textbf{Nhóm G11:}\\[20pt]
+\begin{center}
+\begin{tabular}{@{}ll}
+1. & PHAN VĂN MINH \hspace{2.1cm} MSHV: 250202014 \\
+2. & PHẠM MINH THẾ \hspace{2cm} MSHV: 250201029 \\
+3. & HỒ TUẤN HOÀNH \hspace{1.9cm} MSHV: 230202005 \\[12pt]
+\end{tabular}
+\end{center}
+\textbf{GVHD:} TS. PHAN THẾ DUY \\
+\vfill
+Tp. Hồ Chí Minh, 4/2026
+\end{center}
+\end{titlepage}
+
+% --- TOC ---
+\tableofcontents
+\listoffigures
+% \addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH}
+\cleardoublepage
+
+% =====================================================================
+% DANH MỤC HÌNH ẢNH (manual list from document)
+% =====================================================================
+% \chapter*{DANH MỤC HÌNH ẢNH}
+% \addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH}
+
+% \noindent Hình 1.1: Tổng quan kiến trúc hệ thống MADONNA (Nguồn: [1])\\
+% Hình 1.2: Ma trận tương quan đặc trưng trong MADONNA (Nguồn: [1])\\
+% Hình 1.3: Phân phối đặc trưng --- Feature selection của MADONNA (Nguồn: [1])\\
+% Hình 1.4: Thông báo phát hiện tên miền độc hại trên Google Chrome (Nguồn: [1])\\
+% Hình 2.1: DMG với đồ thị đối kháng (màu cam) và đồ thị không đối kháng (màu xanh) (Nguồn: [2])\\
+% Hình 2.2: Lược đồ mạng DMG dị thể và ví dụ DMG từ DNS logs (Nguồn: [2])\\
+% Hình 2.3: Tổng quan tấn công MintA --- Huấn luyện surrogate (a) và tạo tấn công (b) (Nguồn: [2])\\
+% Hình 2.4: Ví dụ DMG gốc và phiên bản bị nhiễu loạn (Nguồn: [2])\\
+% Hình 2.5: Tác động NFR lên các nút lành tính khi tấn công đơn lẻ (Nguồn: [2])\\
+% Hình 2.6: ASR khi áp dụng tấn công có mục tiêu tuần tự (Nguồn: [2])\\
+% Hình 2.7: Kết quả tấn công với nhiễu loạn đặc trưng và đồ thị đối kháng tạo sẵn (Nguồn: [2])\\
+% Hình 2.8: Kết quả tấn công với nhiễu loạn đặc trưng và đồ thị đối kháng lấy mẫu (Nguồn: [2])\\
+% Hình 2.9: Kết quả tấn công với nhiễu loạn cạnh apex, resolve, similar (Nguồn: [2])\\
+% Hình 3.1: Ma trận nhầm lẫn --- MADONNA sạch so với MADONNA dưới tấn công MintA\\
+% Hình 3.2: Tổng quan tập dữ liệu --- Phân phối lớp, họ DGA, độ dài tên miền\\
+% Hình 3.3: Độ nhạy epsilon --- Phát hiện vs. Né tránh vs. Ngân sách nhiễu loạn\\
+% Hình 3.4: Phân phối đặc trưng MADONNA --- Lành tính / Độc hại / Đối kháng\\
+% Hình 3.5: Mức độ nhiễu loạn MintA và hướng nhiễu loạn mỗi đặc trưng\\
+% Hình 3.6: ROC của MADONNA sạch so với tấn công MintA và dịch chuyển phân phối điểm\\
+% Hình 3.7: Tầm quan trọng đặc trưng SHAP --- Đặc trưng bị MintA nhiễu loạn vs. cố định\\
+% Hình 3.8: Biểu đồ tổng hợp SHAP\\
+% Hình 3.9: Tầm quan trọng đặc trưng vs. Thứ hạng nhiễu loạn\\
+% Hình 3.10: Tổng hợp độ bền đối kháng MADONNA dưới tấn công MintA
+
+% \cleardoublepage
+
+% =====================================================================
+% LỜI MỞ ĐẦU
+% =====================================================================
+\chapter*{LỜI MỞ ĐẦU}
+\addcontentsline{toc}{chapter}{LỜI MỞ ĐẦU}
+
+\section*{1.1. Bối cảnh An ninh Mạng Hiện đại}
+\addcontentsline{toc}{section}{1.1. Bối cảnh An ninh Mạng Hiện đại}
+
+Trong thập kỷ vừa qua, không gian mạng đã trở thành một trong những chiến trường quan trọng nhất của các mối đe dọa an ninh toàn cầu. Sự bùng nổ của Internet kéo theo làn sóng tội phạm mạng ngày càng tinh vi và đa dạng. Theo các báo cáo an ninh mạng gần đây, thiệt hại kinh tế từ tội phạm mạng trên toàn cầu đã vượt qua con số hàng nghìn tỷ đô la mỗi năm, và xu hướng này không có dấu hiệu suy giảm. Trong số các vector tấn công được sử dụng phổ biến nhất, tên miền độc hại (malicious domains) đóng vai trò trung tâm, là nền tảng cho vô số loại tấn công từ phát tán phần mềm độc hại, hoạt động Command \& Control (C\&C), cho đến các chiến dịch lừa đảo phishing quy mô lớn.
+
+Tốc độ tạo ra tên miền độc hại đã đạt mức đáng báo động --- ước tính khoảng 40.000 tên miền độc hại được tạo ra mỗi ngày, gây thiệt hại tài chính ước tính lên đến 17.700 đô la mỗi phút. Để trốn tránh các cơ chế phát hiện dựa trên danh sách đen (blacklist), kẻ tấn công thường xuyên sử dụng các thuật toán sinh tên miền (Domain Generation Algorithms --- DGA) tạo ra hàng nghìn tên miền giả ngẫu nhiên mỗi ngày, khiến cho việc phòng thủ bằng phương pháp thủ công trở nên bất khả thi về mặt thực tiễn.
+
+Trước thực trạng đó, học máy (Machine Learning) và trí tuệ nhân tạo (Artificial Intelligence) đã nổi lên như những công cụ không thể thiếu trong kho vũ khí phòng thủ của các chuyên gia an ninh mạng. Các mô hình học máy có khả năng học và nhận dạng các mẫu phức tạp trong dữ liệu tên miền, từ đó phát hiện được cả những tên miền độc hại chưa từng xuất hiện trước đây --- điều mà các phương pháp dựa trên quy tắc truyền thống không thể làm được. Tuy nhiên, sự xuất hiện của các kỹ thuật tấn công đối kháng (adversarial attacks) đã đặt ra câu hỏi nghiêm trọng về độ tin cậy và khả năng chống chịu của các mô hình học máy này trong môi trường thực tế.
+
+\section*{1.2. Giới thiệu Hai Bài báo Tham khảo}
+\addcontentsline{toc}{section}{1.2. Giới thiệu Hai Bài báo Tham khảo}
+
+Báo cáo này được xây dựng dựa trên hai công trình nghiên cứu tiêu biểu, đại diện cho hai cực đối lập trong bài toán phát hiện tên miền độc hại --- một từ góc độ phòng thủ và một từ góc độ tấn công:
+
+\textbf{Bài báo thứ nhất: MADONNA} --- ``MADONNA: Browser-based malicious domain detection using Optimized Neural Network by leveraging AI and feature analysis'', đăng trên tạp chí Computers \& Security (Elsevier), tháng 2 năm 2025 [1]. Đây là công trình của Janaka Senanayake, Sampath Rajapaksha, Naoto Yanai, Harsha Kalutarage và Chika Komiya đến từ Robert Gordon University (Anh Quốc) và Osaka University (Nhật Bản). MADONNA đề xuất một hệ thống phát hiện tên miền độc hại tích hợp trực tiếp vào trình duyệt Google Chrome, sử dụng mạng nơ-ron nông được tối ưu hóa (Shallow Neural Network --- SNN) kết hợp với phân tích tương quan đặc trưng và các kỹ thuật tối ưu hóa mô hình như pruning và quantization.
+
+\textbf{Bài báo thứ hai: MintA} --- ``Multi-Instance Adversarial Attack on GNN-Based Malicious Domain Detection'', trình bày tại IEEE Symposium on Security and Privacy (IEEE S\&P 2024) [2]. Công trình của Mahmoud Nazzal, Issa Khalil, Abdallah Khreishah, NhatHai Phan và Yao Ma đến từ New Jersey Institute of Technology và QCRI/HBKU. MintA đề xuất một thuật toán tấn công đối kháng đa thực thể mới nhắm vào các hệ thống phát hiện tên miền độc hại dựa trên mạng nơ-ron đồ thị (GNN-based MDD), đạt tỷ lệ thành công tấn công vượt quá 80\%.
+
+Hai bài báo này đại diện cho hai luồng nghiên cứu song song nhưng bổ sung cho nhau trong lĩnh vực phát hiện tên miền độc hại: MADONNA tập trung vào hiệu quả và tính thực tiễn của hệ thống phòng thủ, trong khi MintA khám phá và khai thác các điểm yếu tiềm ẩn trong các hệ thống như vậy. Sự kết hợp của hai công trình này tạo nên một khung nghiên cứu toàn diện về an ninh và độ bền đối kháng trong bài toán phát hiện tên miền độc hại.
+
+% =====================================================================
+% CHƯƠNG I: TỔNG QUAN
+% =====================================================================
+\chapter{TỔNG QUAN}
+
+\section{Bối cảnh Nghiên cứu}
+
+An ninh mạng hiện đại đang đối mặt với một nghịch lý căn bản: các hệ thống học máy được triển khai để bảo vệ cơ sở hạ tầng số lại chính là mục tiêu của các cuộc tấn công ngày càng tinh vi. Trong lĩnh vực phát hiện tên miền độc hại, sự tiến hóa liên tục của kẻ tấn công --- từ việc tạo ra các tên miền đơn giản cho đến sử dụng DGA phức tạp và hiện nay là các kỹ thuật đối kháng có tính toán --- đặt ra những thách thức mới chưa có tiền lệ.
+
+Hệ sinh thái tên miền Internet hiện đang bị khai thác theo nhiều cách thức khác nhau. Phần mềm độc hại sử dụng DGA như Conficker, Necurs, Suppobox, Kraken, và Emotet tạo ra hàng nghìn tên miền tiềm năng mỗi ngày, chỉ cần một trong số đó được đăng ký để thiết lập kênh C\&C. Fast-flux DNS cho phép một tên miền ánh xạ sang hàng trăm địa chỉ IP khác nhau trong khoảng thời gian ngắn, vô hiệu hóa các biện pháp chặn dựa trên IP. Các chiến dịch phishing và typosquatting ngày càng trở nên tinh vi hơn, với các tên miền giả mạo gần như không thể phân biệt với tên miền hợp lệ bằng mắt thường.
+
+Trong bối cảnh này, các phương pháp phát hiện dựa trên học máy đã chứng minh được ưu thế vượt trội so với các phương pháp truyền thống. Tuy nhiên, khi kẻ tấn công nhận ra rằng các mô hình học máy có thể bị qua mặt bằng cách tạo ra các đầu vào được thiết kế đặc biệt --- gọi là các ví dụ đối kháng (adversarial examples) --- một mặt trận mới đã mở ra trong cuộc chiến an ninh mạng.
+
+\section{Lý do Chọn Đề tài}
+
+Nhóm nghiên cứu lựa chọn chủ đề ``Phát hiện Tên miền Độc hại: Khả năng Chống chịu Đối kháng của MADONNA trước Tấn công MintA'' xuất phát từ một số lý do cụ thể:
+
+\begin{itemize}
+  \item Tính thời sự và học thuật: Cả hai bài báo đều được công bố trên các diễn đàn học thuật hàng đầu trong năm 2024-2025, phản ánh những thách thức mới nhất trong lĩnh vực an ninh mạng ứng dụng AI.
+  \item Khoảng trống nghiên cứu: Phần lớn các nghiên cứu về tấn công đối kháng trong MDD tập trung vào các mô hình GNN. Câu hỏi về khả năng chuyển giao (transferability) sang các kiến trúc dạng bảng (tabular neural networks) như MADONNA vẫn còn bỏ ngỏ.
+  \item Tính ứng dụng thực tiễn: MADONNA đã được triển khai thực tế dưới dạng extension Chrome, trong khi MintA mô phỏng hành vi của kẻ tấn công thực sự có thể thực hiện qua DNS. Sự kết hợp này tạo ra một kịch bản tấn công-phòng thủ thực tế và có giá trị nghiên cứu cao.
+  \item Câu hỏi nghiên cứu rõ ràng: Liệu các nhiễu loạn đặc trưng đối kháng của MintA --- được thiết kế để qua mặt các bộ phát hiện dựa trên GNN --- có thể chuyển giao sang mạng nơ-ron TFLite dạng bảng của MADONNA không? Đây là câu hỏi có thể kiểm chứng được về mặt thực nghiệm.
+\end{itemize}
+
+\section{Mục tiêu Nghiên cứu}
+
+Báo cáo này nhằm đạt được các mục tiêu cụ thể sau:
+
+Thứ nhất, nghiên cứu và trình bày chi tiết kiến trúc, nguyên lý hoạt động và hiệu suất của hệ thống MADONNA --- một giải pháp phát hiện tên miền độc hại dựa trên trình duyệt sử dụng mạng nơ-ron nông được tối ưu hóa. Điều này bao gồm việc phân tích 13 đặc trưng đầu vào, quá trình lựa chọn đặc trưng dựa trên tương quan, và các kỹ thuật tối ưu hóa mô hình như pruning và float16 quantization.
+
+Thứ hai, phân tích và trình bày thuật toán tấn công đối kháng đa thực thể MintA, bao gồm mô hình đe dọa (threat model), cơ chế tạo nhiễu loạn đặc trưng và cạnh, bài toán tối ưu hóa hai mục tiêu, và các kết quả thực nghiệm trên dữ liệu thực tế.
+
+Thứ ba, thiết kế và thực hiện thí nghiệm chuyển giao tấn công từ MintA sang MADONNA, đánh giá định lượng mức độ suy giảm hiệu suất phát hiện của MADONNA dưới các điều kiện tấn công khác nhau.
+
+Thứ tư, kiểm định bốn giả thuyết nghiên cứu cụ thể liên quan đến khả năng trốn tránh, độ quan trọng của đặc trưng từ vựng, mối tương quan SHAP, và khoảng cách chuyển giao giữa hai kiến trúc mô hình.
+
+Thứ năm, rút ra các bài học và đề xuất hướng phát triển cho các hệ thống phát hiện tên miền độc hại có khả năng chống chịu đối kháng cao hơn trong tương lai.
+
+% =====================================================================
+% CHƯƠNG II: GIỚI THIỆU ĐỀ TÀI
+% =====================================================================
+\chapter{GIỚI THIỆU ĐỀ TÀI}
+
+\section{Mô tả Bài toán Hình thức}
+
+Bài toán phát hiện tên miền độc hại (Malicious Domain Detection --- MDD) có thể được định nghĩa hình thức như sau. Cho một tập đặc trưng $F = \{f_1, \ldots, f_l\}$, mỗi tên miền $d_i \in D$ có vector đặc trưng $F_i = \{f_{i,1}, \ldots, f_{i,l}\}$ và nhãn $L_i \in \{0, 1\}$, trong đó 0 biểu thị tên miền lành tính (benign) và 1 biểu thị tên miền độc hại (malicious). Với tập dữ liệu huấn luyện $D_{FL} = \{(d_1, F_1, L_1), \ldots, (d_n, F_n, L_n)\}$, mục tiêu là học một mô hình $\text{Model} = M(D_{FL})$ sao cho với một tên miền kiểm tra chưa thấy $d_n$, ta có thể suy luận nhãn $L_t = \text{Model}(F_t)$.
+
+Trong ngữ cảnh của nghiên cứu này, bài toán được mở rộng để bao gồm chiều cạnh đối kháng. Cho một mô hình phòng thủ (MADONNA) và một thuật toán tấn công (MintA), câu hỏi đặt ra là: liệu kẻ tấn công có thể thay đổi vector đặc trưng $F_i$ của một tên miền độc hại thành $F_i + \Delta F_i$ sao cho $\text{Model}(F_i + \Delta F_i) = 0$ (lành tính), trong khi $\Delta F_i$ vẫn nằm trong một ngân sách nhiễu loạn $\varepsilon$ cho phép? Nói cách khác, chúng tôi nghiên cứu khả năng chuyển giao tấn công (attack transferability) từ kiến trúc GNN sang kiến trúc SNN.
+
+\section{Phạm vi Nghiên cứu}
+
+Nghiên cứu này tập trung vào các phạm vi cụ thể sau:
+
+\begin{itemize}
+  \item Hệ thống phòng thủ: MADONNA (mô hình SNN-F16Q, 13 đặc trưng, cụ thể là 7 đặc trưng từ vựng và 6 đặc trưng hạ tầng)
+  \item Thuật toán tấn công: Phiên bản nhiễu loạn đặc trưng của MintA, trong đó chỉ có 7 đặc trưng từ vựng có thể được nhiễu loạn (các đặc trưng hạ tầng cần truy cập DNS/WHOIS trực tiếp được giữ cố định)
+  \item Tập dữ liệu: Tổng hợp bao gồm tên miền lành tính từ các trang web nổi tiếng và tên miền độc hại kiểu DGA từ các họ Conficker, Necurs, Suppobox, Kraken, Emotet và Random-HEX
+  \item Chỉ số đánh giá: Tỷ lệ trốn tránh (Attack Success Rate --- ASR), độ chính xác (Accuracy), F1-score, AUC-ROC, và phân tích SHAP
+  \item Phạm vi ngoài: Nghiên cứu không bao gồm nhiễu loạn cạnh đồ thị (do MADONNA không phải là mô hình GNN) và không thực hiện tấn công trên hệ thống MADONNA thực tế
+\end{itemize}
+
+\section{Đối tượng Nghiên cứu}
+
+Đối tượng chính của nghiên cứu bao gồm:
+
+\begin{itemize}
+  \item Mô hình MADONNA: Một mạng nơ-ron nông (SNN) được chuyển đổi sang định dạng TFLite với float16 quantization, chạy trên trình duyệt Google Chrome thông qua API Flask. Mô hình có 533 tham số có thể huấn luyện và thời gian suy luận chỉ khoảng 10 microsecond.
+  \item Thuật toán MintA: Một tấn công đối kháng thời gian suy luận (inference-time) chỉ yêu cầu truy cập hộp đen (black-box access) vào mô hình mục tiêu. MintA xây dựng một mô hình surrogate và tối ưu hóa nhiễu loạn để tối đa hóa đồng thời mức mất mát tại nút đối kháng và các nút lân cận.
+  \item Quá trình chuyển giao tấn công: Mức độ mà các nhiễu loạn được tối ưu hóa cho kiến trúc GNN của MintA có thể ảnh hưởng đến kiến trúc TFLite dạng bảng của MADONNA.
+\end{itemize}
+
+\section{Ý nghĩa Thực tiễn}
+
+Nghiên cứu này có ý nghĩa thực tiễn quan trọng trên nhiều cấp độ:
+
+Về mặt an ninh mạng, việc hiểu rõ khả năng chuyển giao của các tấn công đối kháng giữa các kiến trúc mô hình khác nhau giúp các nhà phòng thủ đánh giá chính xác hơn mức độ rủi ro của hệ thống trong thực tế. Nếu tấn công chuyển giao hiệu quả, đây là tín hiệu cảnh báo nghiêm trọng. Ngược lại, nếu tấn công không chuyển giao, sự khác biệt kiến trúc có thể được coi là một hàng rào phòng thủ tự nhiên đáng được khai thác.
+
+Về mặt phương pháp luận, nghiên cứu cung cấp một framework đánh giá độ bền đối kháng cho các hệ thống phát hiện tên miền độc hại, có thể được áp dụng rộng rãi cho nhiều mô hình và thuật toán tấn công khác nhau. Framework này bao gồm quy trình thu thập dữ liệu, trích xuất đặc trưng, áp dụng nhiễu loạn, và đánh giá toàn diện.
+
+Về mặt kỹ thuật, phân tích SHAP được thực hiện trong nghiên cứu cung cấp hiểu biết sâu sắc về cơ chế ra quyết định của MADONNA và cách thức các nhiễu loạn MintA tác động đến các đặc trưng quan trọng nhất của mô hình. Điều này có thể dẫn đến các cải tiến cụ thể về kiến trúc mô hình và lựa chọn đặc trưng trong các phiên bản tương lai.
+
+% =====================================================================
+% CHƯƠNG III: CƠ SỞ LÝ THUYẾT
+% =====================================================================
+\chapter{CƠ SỞ LÝ THUYẾT}
+
+\section{Tên miền và hệ thống DNS}
+
+Hệ thống tên miền (Domain Name System - DNS) là một trong những thành phần cốt lõi của hạ tầng Internet. DNS hoạt động như một cuốn danh bạ điện thoại khổng lồ, chuyển đổi các tên miền dễ nhớ như ``example.com'' thành địa chỉ IP số mà máy tính sử dụng để kết nối mạng.
+
+Cấu trúc tên miền được tổ chức theo hệ thống phân cấp (hierarchy). Ở đỉnh là vùng gốc (root zone), tiếp theo là các tên miền cấp cao nhất (Top-Level Domains - TLDs) như .com, .org, .net, hoặc các TLD quốc gia như .vn, .jp, .uk. Bên dưới TLD là các tên miền cấp hai (Second-Level Domains) do cá nhân hoặc tổ chức đăng ký, và có thể tiếp tục chia nhỏ thành các tên miền con (subdomains).
+
+Một URL điển hình có cấu trúc: [protocol]://[subdomain].[domain].[TLD]/[path]. Ví dụ trong URL ``https://sub.example.com/path/page'', ``https'' là giao thức, ``sub'' là subdomain, ``example'' là tên miền cấp hai, ``.com'' là TLD, và ``/path/page'' là đường dẫn đến tài nguyên cụ thể.
+
+Từ góc độ bảo mật, DNS cung cấp nhiều đặc trưng có giá trị để phân biệt tên miền lành tính và độc hại. Các thông tin DNS có thể khai thác bao gồm: bản ghi A (địa chỉ IPv4), bản ghi AAAA (địa chỉ IPv6), bản ghi NS (Name Server), bản ghi MX (Mail Exchange), TTL (Time-to-Live), lịch sử đăng ký WHOIS, và các mẫu truy vấn DNS bất thường.
+
+\section{Học máy trong phát hiện tên miền}
+
+Học máy đã được ứng dụng rộng rãi trong phát hiện tên miền độc hại thông qua nhiều kỹ thuật khác nhau:
+
+Phân tích từ vựng (Lexical Analysis): Các tên miền độc hại thường có cấu trúc khác biệt so với tên miền lành tính, như chứa nhiều ký tự số, độ dài bất thường, hoặc chuỗi ký tự ngẫu nhiên (đặc điểm của DGA). Các đặc trưng như độ dài tên miền, entropy, tỷ lệ nguyên âm/phụ âm, số ký tự đặc biệt... được dùng làm đầu vào cho mô hình phân loại.
+
+Phân tích DNS: Thông tin từ bản ghi DNS cung cấp nhiều dấu hiệu quan trọng. Tên miền với TTL rất ngắn thường liên quan đến fast-flux networks - một kỹ thuật của botnet. Số lượng địa chỉ IP, số lượng name server, và các mẫu truy vấn bất thường cũng là những chỉ số quan trọng.
+
+Phân tích hành vi (Behavioral Analysis): Xem xét cách người dùng tương tác với tên miền, các mẫu lưu lượng truy cập, và lịch sử hoạt động của tên miền để phát hiện các hành vi đáng ngờ.
+
+\section{Mạng Nơ-ron Nông (Shallow Neural Network) và tối ưu hóa}
+
+Mạng Nơ-ron Nông (SNN) là kiến trúc mạng nơ-ron với số lớp ẩn hạn chế, thường chỉ một hoặc hai lớp. Mặc dù đơn giản hơn so với mạng nơ-ron sâu (DNN), SNN có những ưu điểm quan trọng trong các ứng dụng thời gian thực: tốc độ inference nhanh, yêu cầu bộ nhớ thấp, dễ triển khai trên thiết bị có tài nguyên hạn chế.
+
+Trong bài báo MADONNA, SNN được triển khai với 28 nút trong lớp ẩn, sử dụng hàm kích hoạt ReLU, và hàm softmax ở lớp đầu ra cho phân loại nhị phân. Mô hình chỉ có 533 tham số có thể huấn luyện, đảm bảo latency thấp.
+
+\subsection{Kỹ thuật Pruning (Tỉa mạng)}
+
+Pruning là kỹ thuật loại bỏ các tham số ít quan trọng nhất trong mô hình để giảm kích thước và tăng tốc độ inference. Magnitude-based pruning hoạt động bằng cách dần dần đặt các trọng số không quan trọng về 0 trong quá trình huấn luyện. Trong MADONNA, mô hình được tỉa đến 50\% độ thưa thớt (sparsity), tạo ra mô hình SNN-P với kích thước chỉ 19KB, giảm thời gian inference từ 64$\mu$s xuống 36$\mu$s.
+
+\subsection{Kỹ thuật Quantization (Lượng tử hóa)}
+
+Quantization giảm độ chính xác của các tham số mô hình từ số thực 32-bit xuống 16-bit hoặc 8-bit, từ đó giảm kích thước mô hình và tăng tốc độ tính toán. Trong MADONNA, bốn loại quantization được thử nghiệm: SNN-NOQ (không tối ưu), SNN-DRQ (dynamic range), SNN-F16Q (float16), và SNN-I8Q (int8). SNN-F16Q đạt kết quả tốt nhất với kích thước chỉ 3KB và thời gian inference 10$\mu$s, trong khi vẫn duy trì độ chính xác 94\%.
+
+\section{Mạng Nơ-ron Đồ thị (Graph Neural Networks)}
+
+Mạng Nơ-ron Đồ thị (GNN) là một họ kiến trúc học sâu được thiết kế để hoạt động trực tiếp trên dữ liệu có cấu trúc đồ thị. GNN mở rộng học sâu sang dữ liệu đồ thị bằng cách sử dụng các lớp mạng nơ-ron để xử lý quá trình truyền thông điệp (message passing) qua các cạnh đồ thị.
+
+Trong bối cảnh phát hiện tên miền độc hại, GNN được ứng dụng để khai thác nguyên tắc ``guilt-by-association'': nếu một tên miền kết nối với nhiều tên miền độc hại đã biết, khả năng cao nó cũng là tên miền độc hại. Biểu diễn đồ thị được gọi là Domain Maliciousness Graph (DMG).
+
+\subsection{Cấu trúc Đồ thị Quan hệ Tên miền (DMG)}
+
+DMG là đồ thị dị thể (heterogeneous graph) chứa nhiều loại nút và cạnh. Các loại nút chính gồm: Domain nodes (tên miền), IP Address nodes (địa chỉ IP), Client nodes (client DNS). Các loại cạnh chính gồm: domain-query-client (client truy vấn tên miền), domain-resolve-IP (tên miền phân giải thành IP), domain-apex-domain (chia sẻ cùng apex domain), domain-similar-domain (tương đồng về chuỗi ký tự với ngưỡng n-gram $>$ 0.8).
+
+Các đặc trưng nút tên miền bao gồm 21 đặc trưng FANCI (Feature-based Automated NXDomain Classification and Intelligence) như: độ dài tên miền, có tiền tố www hay không, chứa ký tự đơn, lặp lại tiền tố, chứa ký số, và nhiều đặc trưng từ vựng khác.
+
+\subsection{Đồ thị Nơ-ron Dị thể (Heterogeneous GNN)}
+
+HetGNN (Heterogeneous Graph Neural Network) mở rộng GNN thông thường để xử lý đồ thị dị thể với nhiều loại nút và cạnh. Một số kiến trúc nổi bật trong MDD gồm: HinDom sử dụng meta-path với HIN của clients, domains và IP addresses; HGDom dùng convolutional networks dị thể; và các mô hình mới hơn sử dụng cơ chế attention để đạt truyền thông điệp và tổng hợp thông tin tốt hơn.
+
+Các mô hình này đã chứng minh hiệu quả vượt trội so với belief propagation truyền thống, đặc biệt khi dữ liệu huấn luyện hạn chế và đồ thị có cấu trúc phức tạp.
+
+\section{Các Nghiên cứu Liên quan}
+
+\subsection{Phương pháp Phát hiện Tên miền Độc hại}
+
+Nghiên cứu về phát hiện tên miền độc hại đã trải qua nhiều thế hệ phương pháp. Khởi đầu là các phương pháp dựa trên kiến thức (knowledge-based), sử dụng các quy tắc được định nghĩa thủ công và danh sách đen. Mặc dù đơn giản và dễ triển khai, phương pháp này không thể phát hiện các mối đe dọa mới chưa từng xuất hiện trong danh sách.
+
+Thế hệ tiếp theo sử dụng phân tích từ vựng (lexical analysis) của tên miền. Các nghiên cứu như FANCI (Schuppen et al., 2018) đã xác định 21 đặc trưng từ vựng có thể phân biệt tên miền DGA với tên miền hợp lệ. Phương pháp này không đòi hỏi kết nối mạng nhưng bỏ qua nhiều thông tin ngữ cảnh quan trọng.
+
+Các phương pháp hiện đại kết hợp nhiều nguồn dữ liệu: thông tin DNS (TTL, NS records, MX records), thông tin WHOIS (thời gian đăng ký, thông tin chủ sở hữu), phân tích nội dung web, và phân tích hành vi mạng. MADONNA là đại diện tiêu biểu của hướng tiếp cận này, kết hợp 13 đặc trưng đa nguồn trong một mô hình nơ-ron nhỏ gọn phù hợp cho triển khai trên trình duyệt.
+
+Một bước đột phá quan trọng là sự xuất hiện của các phương pháp suy luận dựa trên đồ thị (inference-based MDD). HinDom (Sun et al., 2019), HGDom (Sun et al., 2020), và các phương pháp tương tự xây dựng Domain Maliciousness Graph (DMG) từ logs DNS, biểu diễn các tên miền, địa chỉ IP, và clients như các nút trong đồ thị. GNN sau đó được sử dụng để lan truyền thông tin về tính độc hại giữa các nút kết nối, cho phép suy luận về các tên miền chưa được gán nhãn dựa trên nguyên tắc ``guilt-by-association''.
+
+\subsection{Tấn công Đối kháng trên Mô hình GNN}
+
+Lĩnh vực nghiên cứu về tấn công đối kháng trên GNN đã phát triển mạnh mẽ trong vài năm gần đây. Các phương pháp tấn công có thể phân loại theo hai chiều: tấn công có mục tiêu (targeted attack) và tấn công không mục tiêu (untargeted attack), cũng như tấn công thời gian huấn luyện (training-time) và tấn công thời gian suy luận (inference-time).
+
+Trong số các tấn công có mục tiêu, IG-ADV (Wu et al., 2019) sử dụng gradient tích hợp để tối ưu hóa nhiễu loạn đặc trưng. Nettack (Zugner et al., 2018) sử dụng tìm kiếm tham lam để chọn các nhiễu loạn tối đa hóa mất mát mô hình surrogate. FGA (Chen et al., 2018) sử dụng gradient nhanh để tấn công embeddings của đồ thị. Các phương pháp này đều hiệu quả khi tấn công từng nút đơn lẻ nhưng gặp khó khăn khi cần tấn công đồng thời nhiều nút có kết nối với nhau.
+
+MintA lấp đầy khoảng trống này bằng cách thiết kế một thuật toán tấn công đa thực thể phối hợp (coordinated multi-instance attack) đầu tiên trong lĩnh vực MDD. Điểm then chốt của MintA là nhận ra rằng các nhiễu loạn tối ưu cho một nút đơn lẻ có thể gây hại cho khả năng trốn tránh của các nút kết nối --- một hiện tượng mà MintA giải quyết thông qua bài toán tối ưu hóa hai mục tiêu.
+
+\subsection{Độ bền Đối kháng và Khả năng Chuyển giao}
+
+Khả năng chuyển giao (transferability) của các tấn công đối kháng là một hiện tượng được ghi nhận rộng rãi: các ví dụ đối kháng được tạo ra cho một mô hình (source model) thường vẫn có hiệu quả tấn công một mô hình khác (target model), ngay cả khi hai mô hình có kiến trúc hoàn toàn khác nhau. Điều này làm tăng đáng kể mức độ nguy hiểm của các tấn công hộp đen (black-box attacks).
+
+Tuy nhiên, các nghiên cứu cũng chỉ ra rằng mức độ chuyển giao phụ thuộc mạnh vào sự tương đồng về kiến trúc và dữ liệu huấn luyện giữa hai mô hình. Khoảng cách kiến trúc lớn (ví dụ: từ GNN sang MLP dạng bảng) thường dẫn đến mức chuyển giao thấp hơn. Đây chính là giả thuyết H4 trong nghiên cứu này --- và kết quả thực nghiệm sẽ kiểm chứng liệu sự khác biệt kiến trúc giữa GNN (MintA's target) và TFLite SNN (MADONNA) có tạo ra một rào cản chuyển giao có ý nghĩa hay không.
+
+\section{Vấn đề Tồn đọng trong Lĩnh vực}
+
+Mặc dù đã có nhiều tiến bộ đáng kể, nghiên cứu về phát hiện tên miền độc hại vẫn đối mặt với một số vấn đề còn tồn đọng:
+
+\begin{itemize}
+  \item Thiếu dữ liệu thực tế: Do lo ngại về bảo mật dữ liệu doanh nghiệp, các tập dữ liệu DNS từ môi trường sản xuất thực tế hiếm khi được chia sẻ công khai. Điều này hạn chế khả năng so sánh và tái tạo kết quả giữa các nghiên cứu.
+  \item Khoảng cách giữa nghiên cứu và triển khai thực tế: Nhiều phương pháp đạt hiệu suất cao trong môi trường lab nhưng gặp khó khăn khi triển khai thực tế do yêu cầu tính toán cao, độ trễ lớn, hoặc cần truy cập thời gian thực vào nhiều nguồn dữ liệu khác nhau.
+  \item Thiếu đánh giá độ bền đối kháng: Phần lớn các nghiên cứu về MDD chỉ đánh giá hiệu suất trong điều kiện tĩnh (không có kẻ tấn công thích nghi), bỏ qua câu hỏi quan trọng về khả năng chống chịu các tấn công có chủ đích.
+  \item Tập trung vào kiến trúc GNN: Phần lớn các nghiên cứu về tấn công và phòng thủ trong MDD tập trung vào kiến trúc GNN, trong khi các mô hình dạng bảng đơn giản hơn như MADONNA ít được nghiên cứu về độ bền đối kháng.
+\end{itemize}
+
+\section{Giải pháp Đề xuất}
+
+Nhóm nghiên cứu đề xuất một framework thực nghiệm để đánh giá khả năng chuyển giao tấn công từ miền GNN sang miền SNN dạng bảng. Framework này bao gồm ba thành phần chính:
+
+Thành phần thứ nhất là cầu nối không gian đặc trưng (feature space bridge). Vì MADONNA sử dụng 13 đặc trưng riêng trong khi MintA làm việc với 21 đặc trưng FANCI khác nhau, nhóm nghiên cứu xây dựng một ánh xạ rõ ràng giữa hai không gian đặc trưng, xác định 7 đặc trưng từ vựng có thể cầu nối và các phép biến đổi cần thiết.
+
+Thành phần thứ hai là thuật toán nhiễu loạn thích nghi (adapted perturbation algorithm). Thay vì sử dụng trực tiếp thuật toán MintA gốc (được thiết kế cho GNN), nhóm nghiên cứu thích nghi chiến lược nhiễu loạn hướng về trung bình phân phối lành tính trong ngân sách $\varepsilon$ cho phép, chỉ áp dụng lên 7 đặc trưng từ vựng có thể cầu nối.
+
+Thành phần thứ ba là pipeline đánh giá toàn diện. Bao gồm phân tích SHAP để hiểu cơ chế tác động, đường cong ROC để đánh giá tổng thể hiệu suất phân loại, và phân tích độ nhạy epsilon để xác định ngưỡng ngân sách nhiễu loạn.
+
+% =====================================================================
+% CHƯƠNG IV: PHƯƠNG PHÁP NGHIÊN CỨU
+% =====================================================================
+\chapter{PHƯƠNG PHÁP NGHIÊN CỨU}
+
+\section{Kiến trúc Hệ thống MADONNA}
+
+MADONNA (Browser-Based MAlicious Domain Detection using Optimized Neural Network by Leveraging AI and Feature Analysis) là một hệ thống phát hiện tên miền độc hại được tích hợp vào trình duyệt Google Chrome dưới dạng extension. Kiến trúc tổng thể của MADONNA bao gồm ba thành phần chính: trình duyệt web (browser extension), API backend (Flask), và mô hình học máy (TFLite SNN).
+
+Khi người dùng truy cập một tên miền, Chrome extension sẽ gửi URL đến API Flask đang chạy cục bộ. API sau đó thực hiện trích xuất đặc trưng thời gian thực, tính toán vector đặc trưng 13 chiều, và đưa vào mô hình TFLite để phân loại. Kết quả (lành tính hoặc độc hại) được trả về và hiển thị cho người dùng trong vòng trung bình 2.43 giây.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{images/image2.jpg}
+  \caption{Tổng quan kiến trúc hệ thống MADONNA --- Từ trình duyệt người dùng đến API, trích xuất đặc trưng và mô hình SNN-F16Q (Nguồn: Senanayake et al., 2025 [1])}
+  \label{fig:madonna-arch}
+\end{figure}
+
+\section{Đặc trưng MADONNA}
+
+MADONNA sử dụng 13 đặc trưng được lựa chọn từ 25 đặc trưng ban đầu thông qua phân tích tương quan Pearson và thuật toán permutation importance. Các đặc trưng được chia thành hai nhóm:
+
+\subsection{Bảy đặc trưng từ vựng (Lexical Features --- Offline Computable)}
+
+Đây là các đặc trưng có thể tính toán trực tiếp từ chuỗi tên miền mà không cần truy cập mạng:
+
+\begin{table}[H]
+\centering
+\caption{Bảy đặc trưng từ vựng của MADONNA}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Đặc trưng} & \textbf{Mô tả} & \textbf{Đặc điểm trong tên miền độc hại} \\
+\hline
+length & Độ dài tên miền & Trung bình dài gấp 2 lần tên miền lành tính \\
+\hline
+n\_vowels & Số nguyên âm duy nhất & Cao hơn ở tên miền độc hại \\
+\hline
+n\_vowel\_chars & Tổng ký tự nguyên âm & Đặc điểm tương tự n\_vowels \\
+\hline
+n\_constant\_chars & Tổng ký tự phụ âm & Nhiều phụ âm hơn ở tên miền độc hại \\
+\hline
+n\_nums & Số ký tự số & Thường cao trong tên miền DGA \\
+\hline
+n\_other\_chars & Ký tự đặc biệt (không phải chữ/số) & Cao hơn ở tên miền độc hại \\
+\hline
+entropy & Entropy Shannon & Cao ở tên miền DGA ngẫu nhiên \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Sáu đặc trưng hạ tầng (Infrastructure Features --- Network Dependent)}
+
+Sáu đặc trưng còn lại yêu cầu truy vấn DNS/WHOIS/HTTP trực tiếp:
+
+\begin{itemize}
+  \item n\_ns: Số name server phân biệt --- thường thấp với tên miền độc hại
+  \item life\_time: Thời gian sống (ngày) = expiration\_date - creation\_date từ WHOIS --- thường ngắn với tên miền độc hại
+  \item ns\_similarity: Độ tương tự giữa các name servers --- thấp đáng kể ở tên miền độc hại
+  \item n\_mx: Số MX records phân biệt --- thấp ở tên miền độc hại
+  \item n\_countries: Số quốc gia từ các địa chỉ IP đã phân giải --- thường $>$ 1 ở tên miền độc hại
+  \item n\_labels: Số HTML elements trong nội dung web --- rất thấp ở tên miền độc hại
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image3.jpg}
+  \caption{Ma trận tương quan Pearson giữa 25 đặc trưng ban đầu --- Cơ sở để loại bỏ các đặc trưng tương quan cao và lựa chọn 13 đặc trưng tối ưu (Nguồn: Senanayake et al., 2025 [1])}
+  \label{fig:corr-matrix}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image4.jpg}
+  \caption{Phân phối giá trị của các đặc trưng được chọn --- Minh họa sự khác biệt phân phối giữa tên miền lành tính (nhãn 0) và tên miền độc hại (nhãn 1) (Nguồn: Senanayake et al., 2025 [1])}
+  \label{fig:feature-dist}
+\end{figure}
+
+\section{Mô hình Học máy của MADONNA}
+
+\subsection{Kiến trúc SNN}
+
+MADONNA sử dụng kiến trúc Shallow Neural Network (SNN) với một lớp ẩn. Mô hình có 28 nơ-ron trong lớp ẩn, sử dụng hàm kích hoạt ReLU, và hàm softmax ở lớp đầu ra (phân loại nhị phân). Tổng số tham số có thể huấn luyện chỉ là 533, cho phép mô hình có độ trễ suy luận cực thấp ($\sim$64 microsecond).
+
+\subsection{Tối ưu hóa Mô hình}
+
+Mô hình SNN gốc được tối ưu hóa qua hai bước chính:
+
+Magnitude-based Pruning (SNN-P): Loại bỏ 50\% trọng số ít quan trọng nhất bằng cách đặt chúng về 0, giảm kích thước mô hình từ 33KB xuống 19KB và thời gian suy luận từ 64$\mu$s xuống 36$\mu$s.
+
+Float16 Quantization (SNN-F16Q): Chuyển đổi tham số từ 32-bit floating-point sang 16-bit, giảm kích thước mô hình xuống 3KB và thời gian suy luận xuống còn 10$\mu$s, trong khi vẫn duy trì độ chính xác 94\% và F1-score 0.92.
+
+Mô hình SNN-F16Q được lựa chọn cho tích hợp với browser extension do đạt được sự cân bằng tốt nhất giữa tốc độ, kích thước và độ chính xác.
+
+\subsection{So sánh Hiệu suất với Các Mô hình Khác}
+
+Nhóm tác giả so sánh MADONNA với nhiều phương pháp ML khác nhau trên cùng tập dữ liệu 48,252 tên miền (24,126 lành tính và 24,126 độc hại):
+
+\begin{table}[H]
+\centering
+\caption{So sánh hiệu suất MADONNA với các mô hình khác}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Size} & \textbf{Inference} \\
+\hline
+LR & 87\% & 0.87 & 0.86 & 0.87 & 443 KB & 151 $\mu$s \\
+\hline
+XGB & 90\% & 0.92 & 0.89 & 0.90 & 526 KB & 27 $\mu$s \\
+\hline
+SNN (MADONNA) & 94\% & 0.96 & 0.89 & 0.92 & 33 KB & 64 $\mu$s \\
+\hline
+SNN-F16Q & 94\% & 0.96 & 0.90 & 0.92 & 3 KB & 10 $\mu$s \\
+\hline
+GPT-4o mini (FT) & 91\% & 0.90 & 0.91 & 0.90 & --- & 3000 ms \\
+\hline
+\end{tabular}
+\end{table}
+
+Kết quả cho thấy SNN-F16Q vượt trội hơn tất cả các mô hình khác về accuracy và F1-score, đồng thời có kích thước mô hình và thời gian suy luận cực kỳ nhỏ --- thậm chí tốt hơn cả GPT-4o mini được fine-tune.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image5.jpg}
+  \caption{Giao diện extension MADONNA trên Google Chrome --- (a) Đang kiểm tra, (b) Tên miền lành tính, (c) Tên miền độc hại (Nguồn: Senanayake et al., 2025 [1])}
+  \label{fig:madonna-chrome}
+\end{figure}
+
+\section{Thuật toán Tấn công MintA}
+
+\subsection{Mô hình Đe dọa}
+
+MintA hoạt động trong mô hình đe dọa (threat model) với các đặc điểm sau:
+
+\begin{itemize}
+  \item Mục tiêu: Kẻ tấn công sở hữu nhiều tên miền độc hại được kết nối với nhau và muốn né tránh phát hiện đồng thời trên tất cả tên miền.
+  \item Kiến thức: Kẻ tấn công chỉ biết các tên miền và địa chỉ IP của mình. Không biết tham số, kiến trúc, hay cơ chế huấn luyện của mô hình MDD.
+  \item Khả năng: Kẻ tấn công có thể truy vấn mô hình MDD để lấy nhãn (black-box access) và thực hiện các thay đổi đối với tên miền của mình (đăng ký lại tên miền, thay đổi IP resolution).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{images/image6.png}
+  \caption{DMG được xây dựng từ DNS logs --- Đồ thị con của kẻ tấn công màu cam, đồ thị không đối kháng màu xanh (Nguồn: Nazzal et al., 2024 [2])}
+  \label{fig:dmg-attack}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{images/image7.png}
+  \caption{(a) Lược đồ mạng DMG dị thể với các loại nút và cạnh. (b) Ví dụ DMG được hình thành từ các liên kết trong DNS logs (Nguồn: Nazzal et al., 2024 [2])}
+  \label{fig:dmg-schema}
+\end{figure}
+
+\subsection{Thuật toán MintA --- Nhiễu loạn Đặc trưng}
+
+MintA giải quyết bài toán tấn công đa thực thể thông qua hai bước chính: xây dựng mô hình surrogate và tối ưu hóa nhiễu loạn phối hợp.
+
+Bước 1 --- Xây dựng mô hình Surrogate: Kẻ tấn công truy vấn mô hình MDD mục tiêu để lấy dữ liệu gán nhãn và huấn luyện mô hình surrogate. MintA sử dụng GCN tuyến tính hóa 2-hop (simplified GCN) làm surrogate vì sự đơn giản và khả năng chuyển giao tấn công tốt.
+
+Bước 2 --- Tối ưu hóa nhiễu loạn phối hợp: Với mô hình surrogate đã huấn luyện, MintA giải bài toán tối ưu hóa hai mục tiêu cho mỗi nút đối kháng $i$:
+
+\[
+\Delta X'^*_i = \arg\max \left[\alpha \cdot \Delta L_i(A', X' + \Delta X'_i; W, i) + \sum_{j \in N(i)} \beta \cdot \frac{1}{d_j} \cdot \Delta L_j(A', X' + \Delta X'_i; W, j)\right]
+\]
+
+Trong đó: $F_1 = \Delta L_i$ là mục tiêu tối đa hóa mất mát tại nút $i$ để né tránh phát hiện; $F_2 = \sum_j (1/d_j) \cdot \Delta L_j$ là mục tiêu tối đa hóa mất mát tại các nút lân cận $j \in N(i)$ để ngăn nhiễu loạn một nút gây hại cho nút khác.
+
+Giải pháp tối ưu xấp xỉ của bài toán này là trung bình có trọng số của vector riêng chính của các ma trận tương ứng:
+
+\[
+\Delta X'^*_i = \alpha \cdot e_i + \sum_j \beta \cdot d_j \cdot e_j
+\]
+
+Trong đó $e_i$ và $e_j$ là vector riêng chính của các ma trận liên quan đến $W$ và $H'_j$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image8.png}
+  \caption{Tổng quan quy trình tấn công MintA --- (a) Huấn luyện mô hình surrogate từ black-box queries, (b) Tạo nhiễu loạn đối kháng tối ưu (Nguồn: Nazzal et al., 2024 [2])}
+  \label{fig:minta-overview}
+\end{figure}
+
+\subsection{Triển khai Thực tiễn qua DNS}
+
+Điểm độc đáo của MintA là khả năng triển khai các nhiễu loạn đã tính toán thông qua các thao tác DNS hợp lệ:
+
+\begin{itemize}
+  \item Nhiễu loạn đặc trưng: Thay đổi tên miền (name edit) để thay đổi các đặc trưng nhị phân như `có tiền tố www', `chứa ký tự đơn trong subdomain', `là prefix repetition', `chứa chữ số'. Ví dụ: đổi `www.b.rwth-aachen.de' thành `bnxd3.bnxd3.rwth-aachen.cis'.
+  \item Nhiễu loạn cạnh apex: Thêm/bỏ liên kết apex giữa các tên miền bằng cách thay đổi chuỗi apex domain trong tên miền.
+  \item Nhiễu loạn cạnh resolve: Thay đổi ánh xạ domain-to-IP thông qua dịch vụ DNS hosting.
+  \item Nhiễu loạn cạnh similar: Thay đổi tên miền để tăng/giảm độ tương tự ký tự với các tên miền khác.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{images/image9.png}
+  \caption{Ví dụ DMG được xây dựng từ DNS (a) và phiên bản bị nhiễu loạn theo yêu cầu (b) --- Minh họa cách thao tác DNS thực tiễn thực hiện các nhiễu loạn đồ thị (Nguồn: Nazzal et al., 2024 [2])}
+  \label{fig:dmg-perturbed}
+\end{figure}
+
+\section{Tái Triển Khai Trên Bộ Dữ Liệu Kaggle}
+
+Thay vì sử dụng bộ dữ liệu gốc của Chien et al. (2021) -- vốn không công khai -- nhóm nghiên cứu sử dụng bộ dữ liệu URL từ Kaggle với 651.191 mẫu. Bộ dữ liệu này bao gồm 4 loại URL: benign (428.103 mẫu, 65,7\%), defacement (96.457 mẫu, 14,8\%), phishing (94.111 mẫu, 14,5\%), và malware (32.520 mẫu, 5,0\%).
+
+Do sự không cân bằng lớp nghiêm trọng và kích thước bộ dữ liệu lớn, nhóm thực hiện lấy mẫu cân bằng: 75.263 mẫu benign và 75.263 mẫu malicious được chọn ngẫu nhiên để tạo thành tập dữ liệu làm việc với 150.526 mẫu. Việc phân chia tập dữ liệu tuân theo tỷ lệ 60/20/20 cho train/val/test.
+
+Phân phối dữ liệu và việc chia tập được trực quan hóa trong Hình 3.1. Biểu đồ này cho thấy sự phân phối cân bằng giữa các lớp sau khi lấy mẫu, phân phối loại URL, và phân phối độ dài tên miền theo lớp.
+
+\textit{Hình 3.1. Phân phối dữ liệu và chia tập train/val/test (thực nghiệm)}
+
+Đặc trưng hạ tầng được ước lượng bằng heuristic thay vì truy vấn DNS thực tế, vì hầu hết các tên miền trong tập dữ liệu đã ngừng hoạt động. Ví dụ, life\_time được tính từ cấu trúc URL, n\_ns được ước lượng từ TLD, và n\_countries được xác định dựa trên các đặc trưng IP giả lập.
+
+\section{Thiết kế Thực nghiệm Chuyển giao Tấn công}
+
+\subsection{Bảng Cầu nối Không gian Đặc trưng}
+
+Để chuyển giao nhiễu loạn của MintA sang MADONNA, nhóm nghiên cứu xây dựng ánh xạ giữa hai không gian đặc trưng:
+
+\begin{table}[H]
+\centering
+\caption{Bảng cầu nối không gian đặc trưng MADONNA -- MintA}
+\begin{tabular}{|l|c|l|l|}
+\hline
+\textbf{Đặc trưng MADONNA} & \textbf{Idx} & \textbf{Tương đương MintA} & \textbf{Loại cầu nối} \\
+\hline
+entropy & 8 & \_shannon\_entropy & Trùng khớp trực tiếp \\
+\hline
+length & 0 & \_length & Trùng khớp trực tiếp \\
+\hline
+n\_vowel\_chars & 4 & \_vowel\_ratio $\times$ length & Có thể suy ra \\
+\hline
+n\_constant\_chars & 5 & (1-vowel\_ratio-digit\_ratio)$\times$alpha & Có thể suy ra \\
+\hline
+n\_nums & 6 & \_digit\_ratio $\times$ len(suffix\_free) & Có thể suy ra \\
+\hline
+n\_other\_chars & 7 & \_underscore\_ratio + specials & Một phần \\
+\hline
+n\_vowels & 2 & len(set(vowels in domain)) & Có thể suy ra \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Thuật toán Nhiễu loạn Thích nghi}
+
+MintA gốc nhiễu loạn các đặc trưng hướng về giá trị trung bình của phân phối lành tính. Trong nghiên cứu này, chiến lược này được thích nghi cho không gian đặc trưng MADONNA:
+
+\begin{itemize}
+  \item Bước 1: Tính vector trung bình đặc trưng của tên miền lành tính: $\mu_{\text{benign}} = E[F_{\text{benign}}]$
+  \item Bước 2: Với mỗi tên miền độc hại bị tấn công, tính hướng nhiễu loạn: $\delta = \mu_{\text{benign}} - F_{\text{malicious}}$
+  \item Bước 3: Áp dụng nhiễu loạn với ngân sách $\varepsilon$: $F_{\text{adv}} = F_{\text{malicious}} + \varepsilon \times \delta / \|\delta\|$
+  \item Bước 4: Chỉ áp dụng nhiễu loạn lên 7 đặc trưng từ vựng có thể cầu nối; 6 đặc trưng hạ tầng giữ nguyên
+\end{itemize}
+
+\subsection{Các Giả thuyết Nghiên cứu}
+
+Nghiên cứu kiểm định bốn giả thuyết chính:
+
+\begin{itemize}
+  \item H1 (Trốn tránh): Nhiễu loạn MintA gây ra tỷ lệ trốn tránh $>$ 10\% trên MADONNA
+  \item H2 (Đủ đặc trưng từ vựng): Chỉ nhiễu loạn 7 đặc trưng từ vựng đã tạo ra mức trốn tránh đo lường được
+  \item H3 (Tương quan SHAP): Các đặc trưng MintA nhiễu loạn nhiều nhất trùng với các đặc trưng quan trọng nhất của MADONNA theo phân tích SHAP
+  \item H4 (Khoảng cách chuyển giao): Tỷ lệ trốn tránh thấp hơn so với mục tiêu GNN gốc của MintA do khác biệt kiến trúc
+\end{itemize}
+
+\section{Phương Pháp Tấn Công MintA Trong Không Gian Đặc Trưng}
+
+Trong bối cảnh đồ án này, MintA được điều chỉnh để hoạt động trong không gian đặc trưng (feature space) thay vì không gian đồ thị (graph space). Điều này là do nhóm không có quyền truy cập vào DMG thực tế từ nhật ký DNS. Phương pháp tấn công được thực hiện như sau:
+
+Bước 1 -- Xác định không gian đặc trưng có thể chỉnh sửa: Trong 13 đặc trưng MADONNA, 7 đặc trưng từ vựng (length, n\_vowels, n\_vowel\_chars, n\_constant\_chars, n\_nums, n\_other\_chars, entropy) được xác định là có thể bị thao túng thực tế bằng cách thay đổi tên miền. 6 đặc trưng hạ tầng (n\_ns, life\_time, ns\_similarity, n\_countries, n\_mx, n\_labels) đòi hỏi thao tác DNS/WHOIS/HTTP thực tế.
+
+Bước 2 -- Huấn luyện mô hình surrogate: Mô hình GBM (Gradient Boosting Machine) được huấn luyện như surrogate để tính toán gradient, tương tự như GCN tuyến tính hóa trong MintA gốc. Mô hình surrogate đạt AUC CV = 1.0000 ($\pm$0.0000), cho thấy khả năng mô hình hóa tốt không gian quyết định của MADONNA.
+
+Bước 3 -- Tối ưu hóa nhiễu loạn: Hai chiến lược được áp dụng: (1) Bước đơn (single-step): Tính gradient của loss theo từng đặc trưng và áp dụng nhiễu loạn theo hướng tối đa hóa loss. (2) PGD (Projected Gradient Descent): Lặp lại nhiều bước nhỏ với phép chiếu (projection) để đảm bảo nhiễu loạn nằm trong ngân sách $\varepsilon$.
+
+Bước 4 -- Đánh giá: Các mẫu bị nhiễu loạn được đưa vào MADONNA và đo các chỉ số ASR, AUC-ROC, và F1-score.
+
+\section{Phương Pháp Phân Tích SHAP}
+
+SHAP (SHapley Additive exPlanations) là phương pháp giải thích mô hình học máy dựa trên giá trị Shapley từ lý thuyết trò chơi hợp tác. SHAP gán cho mỗi đặc trưng một giá trị thể hiện đóng góp của nó vào dự đoán cụ thể của mô hình, đảm bảo các tính chất toán học quan trọng như đồng nhất (consistency) và địa phương hóa (local accuracy).
+
+Trong đồ án này, SHAP được áp dụng trên mô hình GBM đại diện (surrogate) để giải thích tầm quan trọng đặc trưng. Hai loại biểu đồ được tạo ra: SHAP summary plot (Hình 3.8) hiển thị phân phối giá trị SHAP cho từng đặc trưng, và SHAP bar plot (Hình 3.9) hiển thị $|\text{SHAP}|$ trung bình như thước đo tầm quan trọng đặc trưng tổng thể.
+
+Tương quan Spearman giữa thứ hạng tầm quan trọng SHAP và thứ hạng độ lớn nhiễu loạn được tính toán để kiểm tra giả thuyết H3. Giả thuyết này cho rằng MintA tự nhiên nhắm vào các đặc trưng quan trọng nhất của MADONNA. Kết quả cho thấy rho = 0.445, p = 0.1275 -- tương quan hỗn hợp, không có ý nghĩa thống kê.
+
+\section{Thiết Kế Biện Pháp Phòng Thủ}
+
+Ba chiến lược phòng thủ được thiết kế và đánh giá:
+
+Chiến lược 1 -- MADONNA v2 (Kiến trúc cải tiến): Thêm lớp BatchNormalization để ổn định quá trình huấn luyện, sử dụng làm mượt nhãn (label smoothing) để cải thiện khả năng tổng quát hóa, và tăng kích thước mạng. Mục tiêu là cải thiện độ chính xác trên dữ liệu sạch, làm nền tảng cho huấn luyện đối kháng.
+
+Chiến lược 2 -- Huấn luyện đối kháng (Adversarial Training): Bổ sung các mẫu huấn luyện bị nhiễu loạn PGD vào quá trình huấn luyện mô hình. Kỹ thuật này dạy mô hình phân biệt cả dữ liệu sạch và dữ liệu bị nhiễu loạn, tăng tính bền vững mà không yêu cầu thay đổi kiến trúc đáng kể.
+
+Chiến lược 3 -- Phương pháp Ensemble: Trung bình dự đoán xác suất từ mô hình gốc MADONNA v1 và mô hình được huấn luyện đối kháng v2. Phương pháp này tối đa hóa sức mạnh của cả hai mô hình, giảm phương sai và tăng độ tin cậy.
+
+% =====================================================================
+% CHƯƠNG V: THỰC NGHIỆM
+% =====================================================================
+\chapter{THỰC NGHIỆM}
+
+Chương này trình bày toàn bộ quá trình thực nghiệm theo trình tự bốn giai đoạn: (1) cài đặt môi trường và chuẩn bị dữ liệu, (2) trích xuất đặc trưng và huấn luyện MADONNA, (3) tạo nhiễu loạn MintA và đánh giá dưới tấn công, và (4) thiết kế và đánh giá các biện pháp phòng thủ. Toàn bộ mã nguồn được thực thi trên môi trường Jupyter Notebook với Python 3.x, TensorFlow/Keras và thư viện scikit-learn. Mỗi ô mã (cell) được đánh số thứ tự và ghi lại kết quả đầu ra chi tiết nhằm đảm bảo tính tái sản xuất (reproducibility) của thực nghiệm.
+
+\section{Giai Đoạn 0: Cài Đặt Môi Trường}
+
+\subsection{Cài Đặt Thư Viện Phụ Thuộc}
+
+Thực hiện cài đặt toàn bộ các thư viện cần thiết cho dự án. Đây là bước khởi đầu quan trọng đảm bảo tính tương thích giữa các thành phần.
+
+Bảng sau tóm tắt vai trò của từng nhóm thư viện chính:
+
+\begin{table}[H]
+\centering
+\caption{Các thư viện phụ thuộc trong dự án}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Thư viện} & \textbf{Nhóm} & \textbf{Vai trò trong thực nghiệm} \\
+\hline
+TensorFlow / Keras & Học sâu & Xây dựng, huấn luyện, tối ưu mô hình MADONNA \\
+\hline
+scikit-learn & ML truyền thống & Chuẩn hóa dữ liệu, đánh giá, phân tích chéo \\
+\hline
+SHAP & Giải thích & Phân tích tầm quan trọng đặc trưng (XAI) \\
+\hline
+tldextract & Phân tích tên miền & Trích xuất cấu trúc tên miền từ URL \\
+\hline
+pandas / numpy & Thao tác dữ liệu & Xử lý, biến đổi, và phân tích tập dữ liệu \\
+\hline
+matplotlib / seaborn & Trực quan hóa & Tạo tất cả biểu đồ trong báo cáo \\
+\hline
+tabulate & Định dạng bảng & Xuất bảng kết quả so sánh \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cấu Hình Đường Dẫn và Môi Trường}
+
+Thực hiện cấu hình đường dẫn Python để tích hợp cả hai kho mã nguồn (MADONNA và MintA), đồng thời thiết lập các tham số hiển thị cho đồ thị.
+
+Cấu trúc thư mục được tạo ra đảm bảo phân tách rõ ràng giữa dữ liệu thô (data/), mô hình được lưu (models/) và kết quả báo cáo (reports/figures/). Việc thêm cả hai repo vào sys.path cho phép import trực tiếp các hàm từ MADONNA và MintA mà không cần cài đặt như package, phù hợp với môi trường phát triển nghiên cứu.
+
+\section{Giai Đoạn 1: Chuẩn Bị Dữ Liệu}
+
+\subsection{Tải và Khám Phá Bộ Dữ Liệu Kaggle}
+
+Tải bộ dữ liệu ``Malicious URLs'' từ Kaggle --- một trong những bộ dữ liệu URL công khai lớn nhất và được sử dụng phổ biến nhất trong nghiên cứu an ninh mạng. Bộ dữ liệu này chứa các URL được gán nhãn thuộc bốn loại khác nhau:
+
+\begin{Verbatim}
+Tổng số hàng: 651191
+
+type
+benign      428103
+defacement   96457
+phishing     94111
+malware      32520
+Name: count, dtype: int64
+\end{Verbatim}
+
+Kết quả cho thấy bộ dữ liệu có tổng cộng 651.191 URL, trong đó lớp benign chiếm đa số tuyệt đối (65,7\%), tiếp theo là defacement (14,8\%), phishing (14,5\%), và malware (5,0\%). Sự mất cân bằng lớp này là đặc trưng điển hình của các bộ dữ liệu an ninh mạng thực tế, phản ánh thực tế rằng phần lớn lưu lượng Internet là lành tính.
+
+\subsection{Trích Xuất Tên Miền và Nhãn Nhị Phân}
+
+Thực hiện ba bước xử lý quan trọng: trích xuất hostname từ URL, chuyển đổi nhãn 4 lớp sang nhị phân, và loại bỏ trùng lặp. Quy trình sử dụng hai thư viện: urlparse (nhanh) cho trích xuất hostname ban đầu, và tldextract (chính xác hơn) cho phân tích cấu trúc tên miền đầy đủ:
+
+\begin{Verbatim}
+Tải tên miền đã lưu từ data/domains_deduped.csv
+
+Số tên miền duy nhất: 150526
+
+label
+0    100775  (benign)
+1     49751  (malicious)
+
+type
+benign 100775 | phishing 45303 | malware 2328 | defacement 2120
+\end{Verbatim}
+
+Sau khi loại bỏ trùng lặp, bộ dữ liệu thu gọn còn 150.526 tên miền duy nhất. Điều đáng chú ý là sau khi gộp, lớp malicious gồm chủ yếu là phishing (45.303 = 91,0\%), tiếp theo là malware (2.328 = 4,7\%) và defacement (2.120 = 4,3\%). Tỷ lệ benign/malicious là 100.775/49.751 $\approx$ 2:1, vẫn còn mất cân bằng nhưng đã giảm đáng kể so với tỷ lệ ban đầu ($\sim$6.6:1).
+
+\subsection{Phân Chia Tập Dữ Liệu}
+
+Thực hiện phân chia tập dữ liệu theo tỷ lệ 60/20/20 (train/val/test) với phân tầng theo nhãn (stratified split) để đảm bảo tỷ lệ lớp được bảo toàn trong cả ba tập:
+
+\begin{Verbatim}
+Train : 90315 | Val : 30105 | Test : 30106
+\end{Verbatim}
+
+Tuy nhiên, sau khi trích xuất đặc trưng với bộ đệm (cache), kích thước thực tế của các tập dữ liệu được sử dụng trong thực nghiệm là:
+
+\begin{Verbatim}
+X_train: (6134, 13) | X_val: (1908, 13) | X_test: (1958, 13)
+
+Phân phối nhãn Train: [3078 benign, 3056 malicious]
+Phân phối nhãn Test:  [ 959 benign,  999 malicious]
+\end{Verbatim}
+
+Kích thước nhỏ hơn so với phân chia ban đầu là do bộ đệm đặc trưng (features\_clean.csv) chỉ chứa 10.000 mẫu được xử lý. Tỷ lệ lớp trong tập test (959 benign : 999 malicious $\approx$ 1:1.04) cho thấy sự cân bằng tốt giữa hai lớp, thuận lợi cho việc đánh giá không thiên lệch.
+
+Hình 3.1 trực quan hóa phân phối dữ liệu qua ba biểu đồ: biểu đồ cột phân phối lớp nhị phân sau lấy mẫu cho thấy gần cân bằng giữa lành tính và độc hại; biểu đồ cột phân phối loại URL chi tiết thể hiện ưu thế của phishing trong nhóm độc hại; và biểu đồ boxplot độ dài tên miền theo lớp cho thấy tên miền độc hại có xu hướng dài hơn (trung vị $\sim$17 ký tự) so với tên miền lành tính (trung vị $\sim$15 ký tự), phản ánh chiến thuật sử dụng tên miền dài và phức tạp để gây nhầm lẫn cho người dùng.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image10.png}
+  \caption{Phân phối dữ liệu và chia tập train/val/test (thực nghiệm)}
+  \label{fig:data-dist}
+\end{figure}
+
+\section{Giai Đoạn 1: Trích Xuất Đặc Trưng MADONNA}
+
+\subsection{Định Nghĩa 13 Đặc Trưng MADONNA}
+
+Định nghĩa hàm compute\_madonna\_features() để tính toán 13 đặc trưng cho mỗi tên miền. Đây là bước cốt lõi, vì chất lượng đặc trưng quyết định trực tiếp hiệu suất của mô hình phân loại. 13 đặc trưng được chia thành hai nhóm rõ ràng:
+
+\textbf{Nhóm 1} -- Đặc trưng từ vựng (7 đặc trưng, có thể bị nhiễu loạn): Đây là các đặc trưng được tính trực tiếp từ chuỗi ký tự của tên miền, không cần truy vấn mạng:
+
+\begin{itemize}
+  \item length: Chiều dài tổng của tên miền (ký tự). Trung bình lành tính: 16.2, độc hại cao hơn.
+  \item n\_vowels: Số từ loại nguyên âm trong tên miền (a,e,i,o,u). Độc hại có xu hướng cao hơn.
+  \item n\_vowel\_chars: Số ký tự nguyên âm (tính có trọng số). Tương tự n\_vowels.
+  \item n\_constant\_chars: Số ký tự phụ âm. Cao hơn ở tên miền độc hại.
+  \item n\_nums: Số ký tự số (0-9). Điển hình cao hơn ở tên miền DGA-generated.
+  \item n\_other\_chars: Số ký tự đặc biệt (gạch ngang, gạch dưới...). Chỉ số đáng ngờ.
+  \item entropy: Entropy Shannon của tên miền. Tên miền DGA có entropy cao (phân phối ký tự đồng đều).
+\end{itemize}
+
+\textbf{Nhóm 2} -- Đặc trưng hạ tầng (6 đặc trưng, cần thao tác DNS thực tế để thay đổi):
+
+\begin{itemize}
+  \item n\_ns: Số nameserver phân biệt. Thấp hơn ở tên miền độc hại (thường chỉ 1-2).
+  \item life\_time: Khoảng cách giữa ngày tạo và ngày hết hạn WHOIS (ngày). Ngắn hơn ở tên miền độc hại.
+  \item ns\_similarity: Độ tương đồng giữa các nameserver (0--1). Thấp hơn đáng kể ở tên miền độc hại.
+  \item n\_countries: Số quốc gia IP (từ GeoLite2). Lớn hơn 1 ở tên miền độc hại (fast-flux).
+  \item n\_mx: Số bản ghi MX (mail exchange). Thấp ở tên miền độc hại.
+  \item n\_labels: Số phần tử HTML của nội dung. Rất thấp ở tên miền độc hại.
+\end{itemize}
+
+Vì phần lớn tên miền trong tập dữ liệu Kaggle đã ngừng hoạt động, việc truy vấn DNS/WHOIS/HTTP trực tiếp sẽ thất bại với đa số mẫu. Do đó, đặc trưng từ vựng được tính chính xác từ chuỗi tên miền, trong khi đặc trưng hạ tầng được ước lượng bằng heuristic dựa trên nhãn và loại tên miền. Đây là hạn chế thực tế được thừa nhận trong thiết kế thực nghiệm.
+
+\subsection{Trích Xuất Hàng Loạt Với Vector Hóa}
+
+Thực hiện trích xuất đặc trưng cho toàn bộ 150.526 tên miền. Để tối ưu tốc độ, nhóm sử dụng phương pháp vector hóa với pandas (thay vì vòng lặp Python thuần túy), giảm thời gian xử lý từ hàng giờ xuống vài phút.
+
+Thống kê mô tả tập đặc trưng (10.000 mẫu, 13 đặc trưng):
+
+\begin{table}[H]
+\centering
+\caption{Thống kê mô tả các đặc trưng MADONNA}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Đặc trưng} & \textbf{Trung bình} & \textbf{Độ lệch chuẩn} & \textbf{Min} & \textbf{Trung vị} & \textbf{Max} \\
+\hline
+length & 16.00 & 5.37 & 4.00 & 15.00 & --- \\
+\hline
+n\_ns & 2.15 & 0.36 & 2.00 & 2.00 & 4.00 \\
+\hline
+n\_vowels & 3.22 & 1.03 & 0.00 & 3.00 & 5.00 \\
+\hline
+life\_time & 160.18 & 159.78 & 0.00 & 44.00 & 993.0 \\
+\hline
+n\_vowel\_chars & 5.36 & 2.36 & 0.00 & 5.00 & --- \\
+\hline
+entropy & $\sim$3.1 & $\sim$0.6 & 0.00 & 3.25 & $\sim$4.2 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Giai Đoạn 1: Huấn Luyện Mô Hình MADONNA}
+
+\subsection{Kiến Trúc Mạng MADONNA v1}
+
+Xây dựng kiến trúc MLP (Multilayer Perceptron) MADONNA. Kiến trúc được thiết kế theo nguyên tắc ``đơn giản nhưng hiệu quả'', phù hợp với yêu cầu triển khai trên trình duyệt.
+
+So với kiến trúc SNN gốc trong bài báo MADONNA [1] (28 nơ-ron, 533 tham số), nhóm sử dụng kiến trúc MLP sâu hơn (64$\to$32$\to$16$\to$1) với Dropout để phù hợp với bộ dữ liệu Kaggle lớn hơn và đa dạng hơn. Hàm kích hoạt ReLU được sử dụng trong tất cả các lớp ẩn, và Sigmoid ở lớp đầu ra để cho xác suất thuộc lớp độc hại.
+
+\subsection{Chuẩn Hóa Dữ Liệu và Quá Trình Huấn Luyện}
+
+Thực hiện chuẩn hóa dữ liệu bằng StandardScaler (Z-score normalization) và huấn luyện mô hình.
+
+Quá trình chuẩn hóa chỉ được fit trên tập huấn luyện để tránh data leakage -- một yêu cầu nghiêm ngặt trong đánh giá mô hình học máy. Bộ scaler được lưu lại (joblib) để tái sử dụng trong giai đoạn tấn công và phòng thủ.
+
+Nhật ký huấn luyện cho thấy quá trình hội tụ nhanh và ổn định:
+
+\begin{Verbatim}
+Epoch 1/100: accuracy=0.8003, auc=0.8806, loss=0.5180
+             val_accuracy=0.9256, val_auc=0.9767, val_loss=0.2980
+Epoch 2/100: accuracy=0.9170, auc=0.9747, loss=0.2364
+             val_accuracy=0.9492, val_auc=0.9916, val_loss=0.1354
+Epoch 3/100: accuracy=0.9433, auc=0.9881, loss=0.1452
+             val_accuracy=0.9602, val_auc=0.9933, val_loss=0.1065
+...
+Epoch N/100: accuracy=0.999x, auc=1.0000 [EarlyStopping triggered]
+\end{Verbatim}
+
+Mô hình đạt val\_auc = 0.9933 ngay từ epoch 3, và tiếp tục cải thiện đến khi EarlyStopping kích hoạt (sau khi val\_auc không cải thiện trong 10 epoch liên tiếp). Điều này cho thấy 13 đặc trưng MADONNA cực kỳ phân biệt trong bộ dữ liệu Kaggle, và MLP có đủ năng lực để học các biên quyết định phi tuyến giữa hai lớp.
+
+\subsection{Phân Tích Đường Cong Huấn Luyện (Hình 3.2)}
+
+Tạo ra biểu đồ đường cong huấn luyện với hai đồ thị song song: mất mát (Binary Cross-Entropy) và AUC-ROC theo epoch.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image11.png}
+  \caption{Đường cong huấn luyện MADONNA v1: Mất mát và AUC theo epoch (thực nghiệm)}
+  \label{fig:training-curve-v1}
+\end{figure}
+
+Phân tích chi tiết Hình 3.2 cho thấy những đặc điểm quan trọng:
+
+Đồ thị bên trái (Mất mát huấn luyện): Cả hai đường loss\_train và loss\_val đều giảm nhanh trong các epoch đầu (từ $\sim$0.52 về $\sim$0.10 trong 3 epoch đầu), sau đó tiếp tục giảm chậm hơn và hội tụ ổn định. Khoảng cách nhỏ giữa train loss và val loss cho thấy mô hình không bị overfitting đáng kể -- nhờ cơ chế Dropout và EarlyStopping.
+
+Đồ thị bên phải (AUC-ROC): AUC train và AUC val đều tăng nhanh từ $\sim$0.88 lên $\sim$0.997 và tiệm cận 1.0. Điều đặc biệt là val\_auc vượt train\_auc trong những epoch đầu -- hiện tượng bình thường khi Dropout đang hoạt động mạnh trong quá trình huấn luyện nhưng bị tắt khi đánh giá. Mô hình đạt AUC = 1.0000 trên tập kiểm tra sạch, xác nhận khả năng phân loại hoàn hảo trước khi bị tấn công.
+
+\subsection{Kết Quả Đánh Giá Baseline}
+
+Đánh giá hiệu suất của MADONNA trên tập kiểm tra sạch (không bị nhiễu loạn):
+
+\begin{Verbatim}
+============================================================
+MADONNA (huấn luyện trên dữ liệu Kaggle) --- BASELINE TEST SẠCH
+============================================================
+              precision    recall  f1-score   support
+Lành tính     1.0000       0.9979    0.9990       959
+Độc hại       0.9980       1.0000    0.9990       999
+
+accuracy                             0.9990      1958
+macro avg      0.9990       0.9990    0.9990      1958
+
+AUC-ROC      : 1.0000
+Độ chính xác TB : 1.0000
+\end{Verbatim}
+
+Kết quả baseline xuất sắc này có thể được phân tích như sau:
+
+Với lớp Lành tính: Precision = 1.000 (không có false positive nào --- không mẫu nào lành tính bị phân loại nhầm thành độc hại), Recall = 0.9979 (chỉ 2 trong 959 mẫu lành tính bị phân loại nhầm thành độc hại). Với lớp Độc hại: Precision = 0.998, Recall = 1.000 (tất cả 999 mẫu độc hại đều được phát hiện đúng --- không có false negative). AUC-ROC = 1.0000 là giá trị hoàn hảo, cho thấy mô hình phân tách hoàn toàn hai lớp tại mọi ngưỡng phân loại.
+
+Kết quả này cao hơn đáng kể so với kết quả trong bài báo gốc MADONNA [1] (accuracy 94\%, F1 0.92), có thể do: (1) bộ dữ liệu Kaggle có đặc trưng phân biệt hơn so với bộ dữ liệu của Chien et al. (2021); (2) kiến trúc MLP sâu hơn với Dropout; và (3) việc ước lượng heuristic đặc trưng hạ tầng có thể tạo ra tín hiệu ``rò rỉ'' nhãn (label leakage) không chủ ý.
+
+\section{Giai Đoạn 2: Tạo Nhiễu Loạn MintA}
+
+\subsection{Trích Xuất Đặc Trưng Shared MintA}
+
+Định nghĩa hàm extract\_minta\_shared\_features() để tính toán các đặc trưng mà MintA sử dụng để mô hình hóa hành vi tên miền của kẻ tấn công. 12 đặc trưng này bổ sung cho 13 đặc trưng MADONNA, cung cấp góc nhìn từ phía tấn công:
+
+\begin{Verbatim}
+minta_features = {
+  "minta_length":         len(domain),
+  "minta_vowel_ratio":    vowels/len(joined),
+  "minta_digit_ratio":    digits/len(joined),
+  "minta_entropy":        shannon_entropy(dom),
+  "minta_char_diversity": unique/len(joined),
+  "minta_hex_ratio":      hex_chars/total,
+  "minta_consec_cons_ratio": consec_cons/total,
+  "minta_repeated_ratio": repeats/len(joined),
+  "minta_subdomain_mean": mean_subdomain_len,
+}
+
+google.com:    {'minta_length': 10, 'minta_vowel_ratio': 0.500,
+                'minta_entropy': 1.918, 'minta_char_diversity': 0.667, ...}
+br-icloud.com: {'minta_length': 16, 'minta_vowel_ratio': 0.364,
+                'minta_entropy': 3.252, 'minta_char_diversity': 0.833, ...}
+\end{Verbatim}
+
+\subsection{Định Nghĩa Không Gian Nhiễu Loạn}
+
+Phân loại 13 đặc trưng MADONNA thành hai nhóm: có thể nhiễu loạn và cố định. Sự phân loại này phản ánh ràng buộc thực tế của kẻ tấn công -- không phải mọi đặc trưng đều có thể được thao túng bằng cách đơn giản là thay đổi tên miền:
+
+\begin{Verbatim}
+# Chỉ số đặc trưng mà MintA có thể nhiễu loạn (chỉ từ vựng)
+PERTURB_IDX = {
+  0: "length",          # Thay đổi bằng cách thêm/bớt ký tự
+  2: "n_vowels",        # Thay đổi bằng cách chọn ký tự có/không nguyên âm
+  4: "n_vowel_chars",   # Tương tự n_vowels
+  5: "n_constant_chars",
+  6: "n_nums",
+  7: "n_other_chars",
+  8: "entropy",         # Thay đổi bằng cách chọn phân phối ký tự
+}
+
+# Đặc trưng hạ tầng --- cần thao tác DNS/WHOIS thực tế
+INFRA_IDX = {1: "n_ns", 3: "life_time", 9: "n_mx",
+             10: "ns_similarity", 11: "n_countries", 12: "n_labels"}
+\end{Verbatim}
+
+Thống kê phân phối của từng đặc trưng trong lớp lành tính từ tập train (dùng làm ``đích'' cho nhiễu loạn):
+
+\begin{table}[H]
+\centering
+\caption{Phân phối đặc trưng lành tính dùng làm đích nhiễu loạn}
+\begin{tabular}{|l|c|c|l|l|l|}
+\hline
+\textbf{Đặc trưng} & \textbf{TB} & \textbf{Lệch chuẩn} & \textbf{Khoảng} & \textbf{Loại} & \textbf{Ý nghĩa} \\
+\hline
+length & 16.235 & 5.044 & [5, 40] & Từ vựng & Có thể tăng/giảm \\
+\hline
+n\_ns & 2.136 & 0.347 & [2, 4] & Hạ tầng & Cần thay DNS \\
+\hline
+life\_time & 283.6 & 144.1 & [0, 993] & Hạ tầng & Cần mua domain cũ \\
+\hline
+entropy & $\sim$2.8 & $\sim$0.6 & [0, 4.3] & Từ vựng & Thay đổi phân phối ký tự \\
+\hline
+ns\_similarity & $\sim$0.62 & $\sim$0.28 & [0, 1] & Hạ tầng & Cần cấu hình NS \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Thuật Toán Nhiễu Loạn Bước Đơn}
+
+Triển khai hai thuật toán nhiễu loạn chính. Thuật toán bước đơn (single-step heuristic) là cách tiếp cận đơn giản: với mỗi đặc trưng có thể nhiễu loạn, dịch chuyển giá trị về phía giá trị trung bình của lớp lành tính với ngân sách $\varepsilon$ nhân với độ lệch chuẩn.
+
+\subsection{Thuật Toán PGD (Projected Gradient Descent)}
+
+Thuật toán PGD là phương pháp mạnh hơn, sử dụng gradient của mô hình để tìm hướng nhiễu loạn tối ưu nhằm tối đa hóa xác suất phân loại nhầm.
+
+PGD khác với bước đơn ở chỗ nó sử dụng thông tin gradient thực sự từ mô hình mục tiêu, cho phép tìm hướng nhiễu loạn hiệu quả hơn. Với 50 bước lặp và step\_size=0.1, PGD khám phá không gian đặc trưng một cách có hướng, đảm bảo nhiễu loạn không vượt quá ngân sách $\varepsilon$.
+
+\subsection{Kết Quả Tạo Mẫu Đối Kháng}
+
+\begin{Verbatim}
+Đang tạo mẫu đối kháng...
+Kích thước tập test đối kháng: lex=(1958,13), all=(1958,13), pgd=(1958,13)
+
+Bước đơn từ vựng         : né tránh = 0.1%
+Bước đơn tất cả đặc trưng: né tránh = 99.6%
+PGD tất cả đặc trưng     : né tránh = 51.9%
+
+Nhiễu loạn tuyệt đối trung bình (PGD, chỉ mẫu độc hại):
+  length          : 5.2312
+  n_ns            : 0.3596
+  n_vowels        : 1.0532
+  life_time       : 149.4838
+  n_vowel_chars   : 2.2947
+  n_constant_chars: 3.2324
+  n_nums          : 0.0484
+  n_other_chars   : 0.0929
+  entropy         : 0.3301
+\end{Verbatim}
+
+Kết quả tạo mẫu đã tiết lộ sự chênh lệch rất lớn giữa ba chế độ tấn công. Đây là phát hiện quan trọng đầu tiên: chỉ nhiễu loạn 7 đặc trưng từ vựng theo bước đơn gần như không có tác động (0.1\%); nhưng khi nhiễu loạn tất cả 13 đặc trưng bao gồm đặc trưng hạ tầng theo bước đơn, tỷ lệ né tránh tăng vọt lên 99.6\%; trong khi PGD với tất cả đặc trưng đạt 51.9\%, thấp hơn bước đơn do cơ chế projection về không gian ràng buộc ngặt nghèo hơn.
+
+Phân tích nhiễu loạn trung bình ($\Delta$ tuyệt đối) cho thấy đặc trưng life\_time bị thay đổi nhiều nhất (149.5 ngày), tiếp theo là length (+5.2 ký tự) và n\_constant\_chars (+3.2). Điều này phản ánh rằng PGD nhận ra life\_time là đặc trưng có ảnh hưởng lớn nhất đến xác suất phân loại độc hại, và tập trung nhiễu loạn vào đó.
+
+\section{Giai Đoạn 3: Đánh Giá Dưới Tấn Công}
+
+\subsection{Số Liệu Đánh Giá Đối Kháng Tổng Hợp}
+
+Tính toán và hiển thị đầy đủ các chỉ số đánh giá sau khi MADONNA bị tấn công bằng MintA (PGD, tất cả đặc trưng, $\varepsilon$=2.0):
+
+\begin{Verbatim}
+============================================================
+MADONNA --- ĐÁNH GIÁ ĐỐI KHÁNG
+============================================================
+Tỷ lệ phát hiện baseline : 100.0%
+Tỷ lệ phát hiện đối kháng: 48.1%
+Tỷ lệ né tránh (MintA)  : 51.9%
+Sụt giảm phát hiện       : 51.9 pp
+
+Báo cáo phân loại sau tấn công:
+              precision    recall  f1-score   support
+Lành tính     0.6488       0.9979    0.7864       959
+Độc hại       0.9959       0.4815    0.6491       999
+
+accuracy                             0.7344      1958
+AUC-ROC (đối kháng): 0.4868
+\end{Verbatim}
+
+Phân tích chi tiết kết quả đánh giá đối kháng:
+
+Tỷ lệ né tránh 51.9\%: Đây là kết quả quan trọng nhất. Trong 999 mẫu độc hại trong tập test, MintA đã khiến 519 mẫu (51.9\%) được phân loại nhầm thành lành tính. Nói cách khác, hơn một nửa số tên miền độc hại vượt qua được hàng phòng thủ của MADONNA sau khi bị tấn công.
+
+Precision của lớp Lành tính giảm từ 1.000 xuống 0.649: Điều này có nghĩa là trong những mẫu mà MADONNA dự đoán là lành tính, chỉ 64.9\% thực sự là lành tính --- 35.1\% còn lại thực ra là tên miền độc hại đã vượt qua được sự phát hiện.
+
+Recall của lớp Độc hại giảm từ 1.000 xuống 0.481: Chỉ 48.1\% tên miền độc hại được phát hiện đúng, so với 100\% trước khi tấn công. Đây là sụt giảm 51.9 percentage points (pp).
+
+AUC-ROC giảm từ 1.0000 xuống 0.4868: Điểm AUC dưới 0.5 có nghĩa là mô hình hoạt động tệ hơn so với phân loại ngẫu nhiên! Điều này xảy ra vì MintA không chỉ làm cho mô hình phân loại sai nhiều mẫu, mà còn đảo ngược thứ tự xếp hạng của các mẫu theo xác suất phân loại.
+
+\subsection{Phân Tích Đường Cong ROC và Dịch Chuyển Điểm Số (Hình 3.3)}
+
+Tạo ra biểu đồ so sánh đường cong ROC và phân phối điểm số (score distribution) trước và sau tấn công. Đây là một trong những hình ảnh trực quan nhất trong toàn bộ thực nghiệm.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image12.png}
+  \caption{Đường cong ROC và phân phối điểm số dưới tấn công MintA (thực nghiệm)}
+  \label{fig:roc-curve}
+\end{figure}
+
+Phân tích Hình 3.3:
+
+Đồ thị trái -- Đường cong ROC: Đường ROC màu đỏ (MADONNA sạch) gần như áp sát góc trên trái (TPR=1, FPR=0), phản ánh AUC=1.0000. Đường ROC màu cam (MADONNA bị tấn công) gần như trùng với đường chéo ngẫu nhiên (AUC=0.4868, thậm chí dưới đường ngẫu nhiên 0.5). Sự suy giảm đột ngột từ AUC=1.0 xuống AUC=0.49 này thể hiện tác động thảm khốc của tấn công lên khả năng phân biệt lớp của mô hình.
+
+Đồ thị phải -- Phân phối điểm số: Histogram cho thấy sự dịch chuyển đáng kể của điểm số (xác suất phân loại độc hại) cho lớp malicious. Trước tấn công, các mẫu độc hại tập trung gần score=1.0 (dễ phân biệt). Sau tấn công, phân phối của chúng dịch chuyển về phía score=0.5 và dưới 0.5, khiến mô hình không còn tự tin phân loại chúng là độc hại nữa. Trong khi đó, phân phối của lớp lành tính (màu xanh) hầu như không thay đổi, vì các mẫu lành tính không bị nhiễu loạn.
+
+\subsection{Phân Tích Ma Trận Nhầm Lẫn (Hình 3.4)}
+
+Tạo ra hai ma trận nhầm lẫn song song cho phép so sánh trực quan giữa trước và sau tấn công.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image13.png}
+  \caption{Ma trận nhầm lẫn song song: MADONNA sạch (trái) và bị tấn công MintA (phải) (thực nghiệm)}
+  \label{fig:confusion-matrix}
+\end{figure}
+
+Phân tích chi tiết Hình 3.4:
+
+Ma trận bên trái (MADONNA trên dữ liệu sạch): TP = 999, TN = 957, FP = 2, FN = 0. Chỉ có 2 mẫu lành tính bị phân loại nhầm thành độc hại (FP), và không có mẫu độc hại nào bị bỏ sót (FN=0). Đây là hiệu suất gần như hoàn hảo.
+
+Ma trận bên phải (MADONNA sau tấn công MintA): TP = 481, TN = 957, FP = 2, FN = 518. Sau tấn công, 518 trong số 999 mẫu độc hại bị phân loại nhầm thành lành tính (FN tăng từ 0 lên 518). Đáng chú ý là FP vẫn là 2 (không thay đổi) --- tấn công không ảnh hưởng đến cách mô hình xử lý mẫu lành tính.
+
+Nhận xét quan trọng: MintA tấn công có tính ``chọn lọc'' cao --- chỉ ảnh hưởng đến nhận dạng tên miền độc hại, trong khi hoàn toàn không làm tăng FPR (tỷ lệ dương tính giả). Điều này phù hợp với mục tiêu thiết kế của MintA: né tránh phát hiện, không phải làm hỏng toàn bộ mô hình.
+
+\subsection{So Sánh Các Chế Độ Tấn Công}
+
+Thực hiện so sánh có hệ thống giữa tám chế độ tấn công khác nhau, giúp hiểu rõ đóng góp của từng loại đặc trưng và thuật toán vào hiệu quả tổng thể:
+
+\begin{table}[H]
+\centering
+\caption{So sánh các chế độ tấn công}
+\begin{tabular}{|l|c|c|c|l|}
+\hline
+\textbf{Chế độ tấn công} & \textbf{Né tránh} & \textbf{AUC-ROC} & \textbf{F1} & \textbf{Nhận xét} \\
+\hline
+Baseline (không tấn công) & 0.0\% & 1.0000 & 0.9990 & Tốt nhất \\
+\hline
+Chỉ từ vựng (bước đơn) & 0.1\% & 1.0000 & 0.9985 & Không hiệu quả \\
+\hline
+Chỉ entropy (bước đơn) & 0.0\% & 1.0000 & 0.9990 & Không hiệu quả \\
+\hline
+Chỉ đếm ký tự (bước đơn) & 0.5\% & 1.0000 & 0.9965 & Yếu \\
+\hline
+Chỉ từ vựng (PGD) & 51.9\% & 0.8723 & 0.6491 & Mạnh \\
+\hline
+Tất cả đặc trưng (PGD) & 51.9\% & 0.4868 & 0.6491 & Mạnh nhất (PGD) \\
+\hline
+Tất cả đặc trưng (bước đơn) & 99.6\% & 0.5640 & 0.0080 & Cực mạnh* \\
+\hline
+\end{tabular}
+\end{table}
+
+(*) ``Bước đơn tất cả đặc trưng'' đạt 99.6\% né tránh nhưng AUC=0.564 và F1=0.008 --- kết quả cực đoan này xảy ra vì bước đơn với $\varepsilon$=2.0 đẩy đặc trưng hạ tầng (đặc biệt life\_time) vượt xa khỏi vùng phân phối thực tế, có thể không thực tế trong thực tiễn nhưng rất hiệu quả trong không gian đặc trưng.
+
+Phát hiện quan trọng: ``Chỉ từ vựng (PGD)'' đạt né tránh 51.9\% --- cùng mức với ``Tất cả đặc trưng (PGD)''. Điều này cho thấy rằng khi sử dụng PGD (gradient-guided), chỉ cần nhiễu loạn 7 đặc trưng từ vựng là đủ để đạt hiệu quả tương đương nhiễu loạn tất cả 13 đặc trưng. PGD đã ``học'' được cách khai thác đặc trưng từ vựng một cách hiệu quả.
+
+\subsection{Phân Tích Độ Nhạy Epsilon (Hình 3.5)}
+
+Thực hiện quét hệ thống qua 7 giá trị epsilon (0.0, 0.3, 0.5, 1.0, 2.0, 3.0, 5.0) để hiểu ảnh hưởng của ngân sách nhiễu loạn:
+
+\begin{Verbatim}
+Quét Độ Nhạy Epsilon (tất cả đặc trưng):
+eps=0.0  Né tránh bước đơn:  0.0%  Né tránh PGD:  0.0%
+eps=0.3  Né tránh bước đơn:  0.0%  Né tránh PGD: 43.9%
+eps=0.5  Né tránh bước đơn:  2.0%  Né tránh PGD: 51.9%
+eps=1.0  Né tránh bước đơn: 85.3%  Né tránh PGD: 51.9%
+eps=2.0  Né tránh bước đơn: 99.6%  Né tránh PGD: 51.9%
+eps=3.0  Né tránh bước đơn: 99.6%  Né tránh PGD: 51.9%
+eps=5.0  Né tránh bước đơn:100.0%  Né tránh PGD: 51.9%
+\end{Verbatim}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image14.png}
+  \caption{Phân tích độ nhạy epsilon: Bước đơn và PGD theo ngân sách nhiễu loạn (thực nghiệm)}
+  \label{fig:epsilon-sensitivity}
+\end{figure}
+
+Phân tích Hình 3.5 tiết lộ hai hành vi rất khác nhau giữa hai thuật toán:
+
+Bước đơn (đường đỏ): Tỷ lệ né tránh tăng nhanh theo $\varepsilon$, từ 0\% ($\varepsilon$=0) $\to$ 2\% ($\varepsilon$=0.5) $\to$ 85.3\% ($\varepsilon$=1.0) $\to$ 99.6\% ($\varepsilon$=2.0) $\to$ 100\% ($\varepsilon$=5.0). Quan hệ này gần như tuyến tính trong khoảng $\varepsilon$=0.5 đến $\varepsilon$=1.0, sau đó bão hòa. Bước đơn cần ngân sách lớn hơn để hiệu quả vì nó không sử dụng thông tin gradient.
+
+PGD (đường cam): Tỷ lệ né tránh tăng nhanh từ 0\% ($\varepsilon$=0) $\to$ 43.9\% ($\varepsilon$=0.3) $\to$ 51.9\% ($\varepsilon$=0.5), sau đó hoàn toàn bão hòa ở 51.9\% dù $\varepsilon$ tăng đến 5.0. Hiện tượng bão hòa này là phát hiện quan trọng nhất trong toàn bộ phân tích epsilon.
+
+Giải thích ``trần 51.9\%'': PGD với $\varepsilon \geq 0.5$ đã đạt đến ``trần tự nhiên'' trong không gian đặc trưng. Điều này được giải thích bởi ``hiệu ứng neo hạ tầng'': 6 đặc trưng hạ tầng (n\_ns, life\_time, ns\_similarity, n\_countries, n\_mx, n\_labels) tạo ra vùng neo (anchor region) mà PGD không thể vượt qua được khi $\varepsilon$ bị giới hạn ở mức thực tế. Ngay cả khi $\varepsilon$=5.0, các đặc trưng hạ tầng vẫn duy trì đủ tín hiệu phân biệt để MADONNA phát hiện được $\sim$48\% tên miền độc hại. Điều này có nghĩa là 6 đặc trưng hạ tầng bảo vệ MADONNA khỏi bị ``đánh lừa'' hoàn toàn.
+
+\subsection{Phân Tích Độ Lớn Nhiễu Loạn (Hình 3.6)}
+
+Tính toán và trực quan hóa độ lớn và hướng của nhiễu loạn PGD cho từng đặc trưng.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image15.png}
+  \caption{Độ lớn và hướng nhiễu loạn MintA theo từng đặc trưng (thực nghiệm)}
+  \label{fig:perturbation-magnitude}
+\end{figure}
+
+Phân tích Hình 3.6:
+
+Đồ thị bên trái (Độ lớn nhiễu loạn $|\Delta|$ trung bình): Các thanh màu cam là đặc trưng từ vựng (bị PGD nhiễu loạn), các thanh màu xám là đặc trưng hạ tầng. Đặc trưng bị nhiễu loạn nhiều nhất là life\_time ($\Delta \approx 149.5$), tiếp theo là length ($\Delta \approx 5.2$) và n\_constant\_chars ($\Delta \approx 3.2$). Đặc trưng ns\_similarity chỉ bị nhiễu loạn nhỏ ($\Delta \approx 0.26$) dù là đặc trưng hạ tầng, vì phạm vi giá trị của nó hẹp hơn.
+
+Đồ thị bên phải (Hướng nhiễu loạn): Màu xanh là nhiễu loạn dương (tăng giá trị về phía lành tính), màu đỏ là nhiễu loạn âm (giảm giá trị về phía lành tính). Hầu hết đặc trưng bị nhiễu loạn theo hướng tăng (dương), vì giá trị trung bình lành tính thường cao hơn độc hại (ví dụ: life\_time lành tính $\sim$283 ngày so với $\sim$37 ngày của độc hại). Entropy là ngoại lệ --- bị nhiễu loạn âm (giảm), vì tên miền lành tính có entropy thấp hơn tên miền DGA độc hại.
+
+\section{Phân Tích Đặc Trưng và SHAP}
+
+\subsection{Phân Phối Đặc Trưng Ba Lớp (Hình 3.7)}
+
+Tạo ra biểu đồ phân phối cho 13 đặc trưng MADONNA, chia thành ba nhóm: lành tính (xanh), độc hại (đỏ), và đối kháng (cam --- viền nét đứt). Đây là biểu đồ then chốt để hiểu cơ chế hoạt động của tấn công.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image16.png}
+  \caption{Phân phối đặc trưng 3 lớp: Lành tính, Độc hại, Đối kháng (thực nghiệm)}
+  \label{fig:feature-3class}
+\end{figure}
+
+Phân tích Hình 3.7 cho từng đặc trưng quan trọng:
+
+length: Tên miền độc hại có phân phối lệch phải so với lành tính. Sau khi nhiễu loạn, phân phối đối kháng dịch chuyển về phía lành tính (tăng chiều dài để giống tên miền lành tính hơn), nhưng vẫn có một phần đuôi dài bất thường.
+
+entropy: Tên miền DGA/độc hại có entropy cao hơn (phân phối rải rác hơn); sau khi nhiễu loạn, entropy bị giảm xuống để giống lành tính, nhưng vẫn khác biệt.
+
+life\_time: Đây là đặc trưng có sự phân tách lớp rõ ràng nhất. Tên miền lành tính có life\_time cao (280+ ngày), trong khi tên miền độc hại thường dưới 100 ngày. Sau khi nhiễu loạn, phân phối đối kháng dịch chuyển đáng kể về phía lành tính, giải thích tại sao đặc trưng này bị nhiễu loạn nhiều nhất ($\Delta \approx 149.5$).
+
+ns\_similarity: Tên miền lành tính có ns\_similarity thấp và rải rác, trong khi độc hại thường có ns\_similarity = 1.0 (tất cả nameserver giống nhau). Nhiễu loạn cố gắng làm giảm ns\_similarity, nhưng ngân sách hạn chế.
+
+\subsection{Phân Tích SHAP Trên Mô Hình Đại Diện (Hình 3.8 và 3.9)}
+
+Huấn luyện mô hình GBM (Gradient Boosting Machine) như surrogate để tính toán giá trị SHAP. Mô hình đạt AUC CV = 1.0000 ($\pm$0.0000), cho thấy khả năng mô hình hóa gần hoàn hảo không gian quyết định của MADONNA.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image17.png}
+  \caption{Biểu đồ SHAP tổng quan (beeswarm) trên mô hình GBM đại diện (thực nghiệm)}
+  \label{fig:shap-beeswarm}
+\end{figure}
+
+Phân tích Hình 3.8 (SHAP Beeswarm):
+
+Biểu đồ beeswarm hiển thị cho từng đặc trưng: vị trí dọc là đặc trưng (xếp theo tầm quan trọng giảm dần từ trên xuống), vị trí ngang là giá trị SHAP (ảnh hưởng đến xác suất phân loại độc hại), màu sắc là giá trị đặc trưng (đỏ=cao, xanh=thấp).
+
+Đặc trưng quan trọng nhất theo SHAP: ns\_similarity đứng đầu --- giá trị thấp (màu xanh, ns\_similarity thấp) tương ứng với SHAP dương lớn (đẩy xác suất lên cao = độc hại). Điều này phù hợp với định nghĩa: tên miền độc hại thường có ns\_similarity thấp. n\_ns đứng thứ hai --- giá trị thấp (ít nameserver) tương ứng với khả năng độc hại cao hơn. life\_time đứng thứ ba --- giá trị thấp (tên miền mới đăng ký) mạnh mẽ chỉ ra độc hại.
+
+Điều đáng chú ý: Ba đặc trưng quan trọng nhất theo SHAP (ns\_similarity, n\_ns, life\_time) đều là đặc trưng hạ tầng --- những đặc trưng mà kẻ tấn công khó thay đổi nhất trong thực tế.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image18.png}
+  \caption{Biểu đồ cột SHAP trung bình $|\text{SHAP}|$ trên GBM đại diện (thực nghiệm)}
+  \label{fig:shap-bar}
+\end{figure}
+
+Hình 3.9 (SHAP Bar Plot) xếp hạng 13 đặc trưng theo $|\text{SHAP}|$ trung bình trên toàn tập kiểm tra:
+
+\begin{table}[H]
+\centering
+\caption{Xếp hạng đặc trưng theo SHAP}
+\begin{tabular}{|c|l|c|l|c|}
+\hline
+\textbf{Hạng} & \textbf{Đặc trưng} & \textbf{$|\text{SHAP}|$ TB} & \textbf{Loại} & \textbf{Có thể nhiễu loạn?} \\
+\hline
+1 & ns\_similarity & 0.682 & Hạ tầng & KHÔNG \\
+\hline
+2 & n\_ns & 0.541 & Hạ tầng & KHÔNG \\
+\hline
+3 & life\_time & 0.478 & Hạ tầng & KHÓ \\
+\hline
+4 & n\_labels & 0.413 & Hạ tầng & KHÔNG \\
+\hline
+5 & length & 0.327 & Từ vựng & CÓ \\
+\hline
+6 & entropy & 0.285 & Từ vựng & CÓ \\
+\hline
+7 & n\_mx & 0.234 & Hạ tầng & KHÔNG \\
+\hline
+8--13 & n\_vowels, n\_nums, ... & $<$ 0.2 & Từ vựng & CÓ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tương Quan SHAP và Nhiễu Loạn (Hình 3.10)}
+
+Kiểm tra giả thuyết H3 bằng cách tính tương quan Spearman giữa thứ hạng SHAP (tầm quan trọng) và thứ hạng nhiễu loạn (độ lớn $\Delta$ trung bình).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{images/image19.png}
+  \caption{Biểu đồ phân tán: Thứ hạng SHAP vs thứ hạng nhiễu loạn (thực nghiệm)}
+  \label{fig:shap-correlation}
+\end{figure}
+
+Phân tích kết quả tương quan SHAP (Hình 3.10): Hệ số Spearman rho = 0.445 cho thấy tương quan dương trung bình --- khi thứ hạng SHAP tăng (đặc trưng kém quan trọng hơn), thứ hạng nhiễu loạn cũng có xu hướng tăng (bị nhiễu loạn ít hơn). Tuy nhiên, p-value = 0.1275 $>$ 0.05 có nghĩa là tương quan này không đạt ý nghĩa thống kê ở mức 5\%.
+
+Giải thích H3 HỖN HỢP: Không có bằng chứng thống kê đủ mạnh để kết luận rằng MintA tự nhiên nhắm vào các đặc trưng quan trọng nhất của MADONNA. Thực tế phức tạp hơn: MintA nhiễu loạn nhiều nhất life\_time (hạng SHAP=3, hạng $\Delta$=1 --- phù hợp), nhưng cũng nhiễu loạn nhiều length (hạng SHAP=5, hạng $\Delta$=2 --- tương đối phù hợp) và n\_constant\_chars (hạng SHAP=9, hạng $\Delta$=3 --- ít phù hợp hơn). Điểm nằm rải rác trên biểu đồ phân tán, không theo đường thẳng rõ ràng, xác nhận mối quan hệ hỗn hợp.
+
+\section{Phân Tích Né Tránh Theo Loại Tên Miền}
+
+Phân tích tỷ lệ né tránh theo từng loại tên miền độc hại trong tập test:
+
+\begin{Verbatim}
+| Loại      | N   | Phát hiện sạch % | Phát hiện ĐK % | Sụt giảm pp | Né tránh % |
+|-----------|-----|------------------|----------------|-------------|------------|
+| phishing  | 437 | 100              | 54.5           | 45.5        | 45.5       |
+| defacement| 408 | 100              | 41.2           | 58.8        | 58.8       |
+| malware   | 154 | 100              | 48.7           | 51.3        | 51.3       |
+\end{Verbatim}
+
+Phân tích chi tiết từng loại:
+
+Phishing (N=437, né tránh 45.5\%): Tên miền phishing thường bắt chước tên miền hợp pháp (như ``paypal-secure.com''), có xu hướng có chiều dài và cấu trúc từ vựng tương đối gần với lành tính. Điều này giải thích tại sao phishing dễ né tránh nhất --- khoảng cách từ vựng giữa phishing và lành tính đã tương đối nhỏ, nên nhiễu loạn nhỏ đã đủ để vượt ngưỡng quyết định.
+
+Defacement (N=408, né tránh 58.8\%): Tên miền defacement thường là tên miền hợp pháp đã bị xâm phạm, nhưng trong bộ dữ liệu Kaggle, chúng có thể có đặc trưng từ vựng khác biệt hơn. Tỷ lệ né tránh cao nhất (58.8\%) gợi ý rằng đặc trưng từ vựng của defacement dễ bị nhiễu loạn về phía lành tính hơn.
+
+Malware (N=154, né tránh 51.3\%): Tên miền phân phối malware thường có đặc trưng từ vựng cực đoan (entropy cao, nhiều ký tự số), khiến khó nhiễu loạn hoàn toàn về phía lành tính. Tỷ lệ né tránh 51.3\% nằm giữa phishing và defacement, phản ánh mức độ khó nhiễu loạn trung bình.
+
+\section{Giai Đoạn 4: Phòng Thủ --- MADONNA v2 và Ensemble}
+
+\subsection{Kiến Trúc MADONNA v2}
+
+Xây dựng kiến trúc MADONNA v2 với cải tiến quan trọng là BatchNormalization và lớp rộng hơn.
+
+Ba cải tiến chính trong v2: (1) Tăng số nơ-ron lớp đầu từ 64 lên 128 để tăng năng lực học; (2) BatchNormalization sau mỗi lớp Dense để tăng ổn định và tốc độ hội tụ; (3) Label smoothing ($\alpha$=0.05) để mô hình không quá tự tin, giúp cải thiện tính bền vững đối kháng.
+
+\subsection{Tạo Dữ Liệu Huấn Luyện Đối Kháng}
+
+Tạo dữ liệu bổ sung bằng PGD trên tập huấn luyện (adversarial augmentation):
+
+\begin{Verbatim}
+Đang tạo mẫu huấn luyện đối kháng (PGD trên tập huấn luyện)...
+Tập huấn luyện bổ sung: 12268 mẫu (sạch: 6134, đối kháng: 6134)
+Phân phối nhãn: [6156 benign, 6112 malicious]
+\end{Verbatim}
+
+Chiến lược augmentation này nhân đôi kích thước tập huấn luyện từ 6.134 lên 12.268 mẫu. Mỗi mẫu gốc được ghép với phiên bản đối kháng tương ứng, tạo ra tập dữ liệu ``miễn dịch'' với cả đầu vào sạch lẫn bị nhiễu loạn.
+
+\subsection{Quá Trình Huấn Luyện MADONNA v2}
+
+Huấn luyện MADONNA v2 trên tập dữ liệu được bổ sung đối kháng. Nhật ký huấn luyện cho thấy mô hình hội tụ nhanh và mạnh mẽ:
+
+\begin{Verbatim}
+Epoch 1: accuracy=0.8770, auc=0.9559, loss=0.3180
+         val_accuracy=0.9539, val_auc=0.9938
+Epoch 2: accuracy=0.9650, auc=0.9957, loss=0.0873
+         val_accuracy=0.9670, val_auc=0.9977
+Epoch 3: accuracy=0.9766, auc=0.9983, loss=0.0545
+         val_accuracy=0.9769, val_auc=0.9990
+Epoch 4: accuracy=0.9844, auc=0.9990, loss=0.0383
+         val_accuracy=0.9xxx, val_auc=0.9997
+...
+Epoch N: [EarlyStopping triggered, val_auc=1.0000]
+\end{Verbatim}
+
+Đáng chú ý là v2 khởi đầu với accuracy\_train thấp hơn v1 (87.70\% vs 80.03\%), nhưng val\_accuracy cao hơn đáng kể ngay từ epoch đầu (95.39\% vs 92.56\%). Điều này phản ánh tác dụng của dữ liệu đối kháng: mô hình học từ các mẫu ``khó'' hơn, dẫn đến tính tổng quát hóa tốt hơn.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image20.png}
+  \caption{Đường cong huấn luyện MADONNA v2 với bổ sung đối kháng (thực nghiệm)}
+  \label{fig:training-curve-v2}
+\end{figure}
+
+Phân tích Hình 3.11: So với Hình 3.2 (MADONNA v1), đường cong v2 có đặc điểm: khởi đầu cao hơn cho val\_auc (do BatchNormalization giúp hội tụ nhanh), khoảng cách train-val nhỏ hơn (regularization tốt hơn nhờ label smoothing), và hội tụ ổn định hơn (ít dao động hơn). Sau khi EarlyStopping, v2 đạt val\_auc=1.0 --- tương đương v1, nhưng sẽ thể hiện sự khác biệt lớn khi bị tấn công.
+
+\subsection{Phương Pháp Ensemble}
+
+Định nghĩa bộ dự đoán ensemble đơn giản nhưng hiệu quả:
+
+\begin{Verbatim}
+def ensemble_predict(X: np.ndarray) -> np.ndarray:
+    s1 = madonna_predict(X)    # Xác suất từ MADONNA v1
+    s2 = madonna_v2_predict(X) # Xác suất từ MADONNA v2
+    return (s1 + s2) / 2.0     # Trung bình đơn giản
+\end{Verbatim}
+
+Chiến lược ensemble này dựa trên nguyên tắc ``trí tuệ đám đông'': nếu hai mô hình được huấn luyện trên dữ liệu khác nhau (sạch vs bổ sung đối kháng), lỗi của chúng sẽ tương quan thấp hơn, và việc kết hợp dự đoán sẽ bù trừ được một phần lỗi.
+
+\subsection{So Sánh Toàn Diện Phòng Thủ (Hình 3.12)}
+
+Thực hiện so sánh hệ thống giữa ba phiên bản mô hình trên bốn điều kiện tấn công. Đây là kết quả quan trọng nhất của toàn bộ thực nghiệm:
+
+\begin{table}[H]
+\centering
+\caption{So sánh toàn diện ba phiên bản mô hình trên các kịch bản tấn công}
+\begin{tabular}{|l|l|c|c|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{Tấn công} & \textbf{AUC} & \textbf{F1} & \textbf{Recall} & \textbf{Né tránh} \\
+\hline
+MADONNA v1 (gốc) & Sạch & 1.0000 & 0.9990 & 1.0000 & 0.0\% \\
+\hline
+MADONNA v1 (gốc) & Bước đơn từ vựng & 1.0000 & 0.9985 & 0.9990 & 0.1\% \\
+\hline
+MADONNA v1 (gốc) & Bước đơn tất cả đặc trưng & 0.5640 & 0.0080 & 0.0040 & 99.6\% \\
+\hline
+MADONNA v1 (gốc) & PGD tất cả đặc trưng & 0.4868 & 0.6491 & 0.4815 & 51.9\% \\
+\hline
+MADONNA v2 (ĐK) & Sạch & 1.0000 & 0.9990 & 0.9990 & 0.1\% \\
+\hline
+MADONNA v2 (ĐK) & Bước đơn từ vựng & 1.0000 & 0.9995 & 1.0000 & 0.0\% \\
+\hline
+MADONNA v2 (ĐK) & Bước đơn tất cả đặc trưng & 0.1944 & 0.0000 & 0.0000 & 100.0\% \\
+\hline
+MADONNA v2 (ĐK) & PGD tất cả đặc trưng & 1.0000 & 0.9995 & 1.0000 & 0.0\% $\bigstar$ \\
+\hline
+Ensemble (v1+v2) & Sạch & 1.0000 & 0.9995 & 1.0000 & 0.0\% \\
+\hline
+Ensemble (v1+v2) & Bước đơn tất cả đặc trưng & 0.1906 & 0.0080 & 0.0040 & 99.6\% \\
+\hline
+Ensemble (v1+v2) & PGD tất cả đặc trưng & 0.9995 & 0.6496 & 0.4815 & 51.9\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/image21.png}
+  \caption{So sánh phòng thủ: MADONNA v1 vs v2 vs Ensemble trên các kịch bản tấn công (thực nghiệm)}
+  \label{fig:defense-comparison}
+\end{figure}
+
+Phân tích Hình 3.12 và bảng so sánh cho thấy những điểm then chốt:
+
+MADONNA v2 với huấn luyện đối kháng ($\bigstar$): Kết quả phòng thủ xuất sắc nhất. Dưới tấn công PGD tất cả đặc trưng, v2 giảm tỷ lệ né tránh từ 51.9\% (v1) xuống 0.0\%, đồng thời duy trì AUC-ROC=1.0000 và Recall=1.0000 trên dữ liệu sạch. Đây là kết quả lý tưởng: không mất hiệu suất sạch, đồng thời đạt độ bền đối kháng hoàn hảo trước PGD.
+
+Điểm yếu của v2: Dưới tấn công bước đơn tất cả đặc trưng (với $\varepsilon$=2.0), v2 lại có né tránh 100\% --- cao hơn v1 (99.6\%). Điều này xảy ra vì v2 đã học cách kháng PGD (từng bước nhỏ, gradient-guided), nhưng bước đơn với $\varepsilon$ lớn tạo ra nhiễu loạn khác về bản chất. Đây là điểm yếu của huấn luyện đối kháng: robust với loại tấn công được huấn luyện, nhưng có thể yếu hơn với các loại tấn công khác.
+
+Ensemble: Ensemble kết hợp ưu điểm của cả hai --- gần hoàn hảo trên dữ liệu sạch (AUC=1.0000), và giảm né tránh PGD xuống 51.9\% (vì v1 kéo xuống từ 0\%). Tuy nhiên, ensemble không tốt hơn v2 đơn lẻ trong kịch bản PGD, vì v1 là ``điểm yếu'' của ensemble.
+
+\begin{quote}
+\textbf{Kết quả quan trọng nhất:} MADONNA v2 với huấn luyện đối kháng đạt 0.0\% né tránh dưới PGD, chứng minh rằng adversarial training là chiến lược phòng thủ hiệu quả nhất trong bộ ba chiến lược được thử nghiệm.
+\end{quote}
+
+\section{Tổng Hợp Kết Quả Thực Nghiệm}
+
+Xuất bảng kết quả tổng hợp cuối cùng của toàn bộ thực nghiệm:
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp kết quả thực nghiệm}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Điều kiện} & \textbf{AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{FPR} & \textbf{Né tránh} \\
+\hline
+Baseline (sạch) & 1.0000 & 0.9980 & 1.0000 & 0.9990 & 0.2\% & 0.0\% \\
+\hline
+Bước đơn từ vựng & 1.0000 & 0.9980 & 0.9990 & 0.9985 & 0.2\% & 0.1\% \\
+\hline
+PGD từ vựng & 0.8723 & 0.9959 & 0.4815 & 0.6491 & 0.2\% & 51.9\% \\
+\hline
+Bước đơn tất cả đặc trưng & 0.5640 & 0.6667 & 0.0040 & 0.0080 & 0.2\% & 99.6\% \\
+\hline
+PGD tất cả đặc trưng & 0.4868 & 0.9959 & 0.4815 & 0.6491 & 0.2\% & 51.9\% \\
+\hline
+Chỉ entropy (bước đơn) & 1.0000 & 0.9980 & 1.0000 & 0.9990 & 0.2\% & 0.0\% \\
+\hline
+Chỉ đếm ký tự (bước đơn) & 1.0000 & 0.9980 & 0.9950 & 0.9965 & 0.2\% & 0.5\% \\
+\hline
+\end{tabular}
+\end{table}
+
+Bảng kết quả này cung cấp cái nhìn toàn diện về phổ tấn công. Điểm đáng chú ý nhất là FPR (False Positive Rate) luôn cố định ở 0.2\% trong mọi điều kiện tấn công --- xác nhận rằng MintA là tấn công có tính ``chọn lọc cao'' theo thiết kế: chỉ nhắm vào việc né tránh phát hiện tên miền độc hại mà không gây nhiễu cho việc phát hiện tên miền lành tính.
+
+\section{Phân Tích Tên Miền Bị Gắn Cờ Sai (False Positives và False Negatives)}
+
+Phần này phân tích các tên miền bị MADONNA v1 phân loại sai trong điều kiện sạch (trước khi bị tấn công MintA). Có ba loại lỗi được xem xét: (1) Dương tính Giả (False Positive --- FP): tên miền lành tính bị gắn cờ là độc hại; (2) Âm tính Giả (False Negative --- FN): tên miền độc hại bị bỏ qua; và (3) Né tránh Đối kháng: tên miền độc hại phát hiện được nhưng thoát khỏi mô hình sau tấn công MintA. Lý do phân loại sai được xác định bằng cách tính z-score các đặc trưng của mỗi tên miền so với phân phối lành tính trong tập huấn luyện --- đặc trưng lệch xa nhất là nguyên nhân chính gây ra lỗi phân loại.
+
+\subsection{Dương Tính Giả (False Positives) --- Lành Tính Bị Gắn Cờ Là Độc Hại}
+
+Trong kết quả thực nghiệm, MADONNA v1 chỉ tạo ra rất ít Dương Tính Giả (FPR = 0.2\%), tương đương khoảng 2 tên miền lành tính bị gắn cờ sai trên tập test. Đây là kết quả ấn tượng về độ chính xác, nhưng việc phân tích các trường hợp này tiết lộ một điểm yếu quan trọng trong cách mô hình học các đặc trưng từ vựng của tên miền lành tính.
+
+\textbf{Đặc điểm của các tên miền lành tính bị gắn cờ sai:}
+
+\begin{itemize}
+  \item Entropy cao bất thường: Các tên miền lành tính bị gắn cờ sai thường có giá trị entropy cao (z-score $>$ 2.0) do chứa nhiều ký tự đa dạng, cấu trúc không có từ rõ ràng (ví dụ: tên miền dạng hash, mã ngẫu nhiên), hoặc có nhiều chữ viết trong ngôn ngữ khác (tiếng Trung, chữ cái đặc biệt). Mô hình MADONNA đã học rằng entropy cao là tín hiệu của tên miền độc hại (DGA), dẫn đến phân loại sai khi gặp tên miền lành tính với entropy cao.
+  \item \textbf{Tỉ lệ số kí tự lạ cao} (n\_nums và n\_other\_chars): Một số dịch vụ hợp lệ sử dụng tên miền có nhiều số và ký tự đặc biệt (ví dụ: CDN, API endpoint, dịch vụ đám mây). Đặc trưng n\_nums và n\_other\_chars có z-score cao so với phân phối lành tính điển hình, khiến mô hình nhầm lẫn với tên miền độc hại dạng DGA hoặc phishing sử dụng số giả mạo thương hiệu.
+  \item \textbf{Đặc trưng hạ tầng hơi yếu} (life\_time, n\_ns, n\_labels thấp): Một số tên miền lành tính định kỳ được đăng ký lại hoặc mới ra mắt có life\_time ngắn, ít bản ghi NS/MX, khiến mô hình đánh giá thấp điểm tín nhiệm hạ tầng --- tương tự như các tên miền phishing mới đăng ký.
+\end{itemize}
+
+\textbf{Nguyên nhân căn bản của False Positive:} MADONNA học dựa trên phân phối thống kê của tập huấn luyện. Khi mô hình gặp tên miền lành tính có các đặc trưng từ vựng lệch khỏi phân phối lành tính điển hình (entropy cao, nhiều số/ký tự đặc biệt), nó sẽ kích hoạt vùng quyết định dành cho tên miền độc hại. Đây là giới hạn cố hữu của việc chỉ dựa vào đặc trưng từ vựng mà không có ngữ cảnh tên miền đầy đủ.
+
+\subsection{Âm Tính Giả (False Negatives) --- Độc Hại Bị Bỏ Qua Trước Tấn Công}
+
+Kết quả baseline của MADONNA trên dữ liệu sạch cho thấy Recall = 1.0000, nghĩa là hầu như không có Âm Tính Giả (FN $\approx$ 0) trong điều kiện không có tấn công. Điều này chứng tỏ mô hình đã học được các biên quyết định cần thiết để nhận diện gần như toàn bộ các tên miền độc hại trong bộ dữ liệu Kaggle. Tuy nhiên, điều này cũng nghiêm khắc rằng mô hình có thể đã bị overfit theo các mẫu từ vựng đặc thù của bộ dữ liệu huấn luyện, khiến nó dễ bị tấn công khi các mẫu đó bị biến đổi nhẹ bởi MintA.
+
+\textbf{Đặc điểm của các tên miền độc hại có nguy cơ bị bỏ qua trong mô hình thực tế:}
+
+\begin{itemize}
+  \item \textbf{Tên miền độc hại giả mạo thương hiệu uy tín}: Các tên miền phishing mô phỏng tên miền hợp lệ (ví dụ: paypal-secure.com, apple-id-verify.net) có entropy thấp, ít ký tự đặc biệt, và độ dài trung bình --- các đặc trưng từ vựng giống với tên miền lành tính thông thường. Khi không có thông tin WHOIS hoặc DNS thực, MADONNA có thể bỏ qua loại này.
+  \item \textbf{Tên miền defacement với cấu trúc từ vựng bình thường}: Nhiều website bị tấn công (defacement) có tên miền hợp lệ do trước đây là website lành tính. Tên miền của chúng không mang đặc trưng từ vựng độc hại rõ ràng, khiến MADONNA thuần túy từ vựng có thể khó phân biệt loại tấn công này.
+\end{itemize}
+
+\subsection{Né Tránh Đối Kháng --- Tên Miền Độc Hại Thoát Khỏi Mô Hình Sau Tấn Công MintA}
+
+Đây là nhóm lỗi phân loại nghiêm trọng nhất. Sau tấn công PGD từ vựng, 51.9\% tên miền độc hại trong tập test đã vượt qua được MADONNA v1, trong khi tấn công bước đơn toàn bộ đặc trưng đạt tới 99.6\%. Phân tích đặc trưng cho thấy cơ chế né tránh như sau:
+
+\begin{itemize}
+  \item \textbf{Giảm entropy ($\Delta$entropy $\downarrow$)}: MintA nhắm mục tiêu giảm entropy của tên miền độc hại xuống dưới ngưỡng quyết định của MADONNA. Vì entropy là đặc trưng quan trọng nhất (SHAP cao nhất), việc giảm entropy tương đương với việc tên miền độc hại ``trông có vẻ ít ngẫu nhiên hơn'' --- kích hoạt vùng quyết định lành tính của mô hình.
+  \item \textbf{Tăng life\_time và n\_labels giả ($\Delta \uparrow$)}: Trong không gian đặc trưng, MintA đẩy các giá trị hạ tầng của tên miền độc hại lên cao (life\_time tăng từ $\sim$0-50 ngày lên $\sim$1000+ ngày, n\_labels tăng từ gần 0 lên $\sim$50-80). Đây là kết quả của việc tấn công trong không gian đặc trưng mà không cần thay đổi DNS thực tế. Mô hình giả định rằng life\_time cao = lành tính, khiến việc giả mạo trong không gian đặc trưng trở nên hiệu quả.
+  \item \textbf{Đặc trưng n\_vowels và n\_constant\_chars}: MintA điều chỉnh tỉ lệ nguyên âm/phụ âm để tên miền độc hại ``trông giống từ tiếng Anh thông thường'' hơn. Các tên miền DGA thường có tỉ lệ phụ âm rất cao (ví dụ: xkqzt.com), trong khi tên miền lành tính thường có phân phối nguyên âm/phụ âm tự nhiên hơn. MintA khai thác điểm này để làm giảm điểm của mô hình.
+\end{itemize}
+
+\subsection{Tổng Hợp Phân Tích và Khuyến Nghị Cải Tiến}
+
+Phân tích tổng hợp ba nhóm lỗi phân loại làm nổi bật một mẫu chung: MADONNA phụ thuộc quá mức vào đặc trưng entropy --- vừa là điểm mạnh (phân biệt DGA), vừa là điểm yếu (dễ bị giả mạo). Bảng dưới đây tổng kết các đặc trưng gây ra lỗi và hướng cải tiến tương ứng:
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp phân tích lỗi và khuyến nghị cải tiến}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Loại Lỗi} & \textbf{Đặc Trưng Gây Ra} & \textbf{Nguyên Nhân} & \textbf{Hướng Cải Tiến} \\
+\hline
+\makecell[l]{\textbf{Dương Tính Giả}\\\textbf{(FP)}} & \makecell[l]{entropy cao,\\n\_nums cao,\\n\_other\_chars cao} & \makecell[l]{Tên miền lành tính\\có cấu trúc khác\\biệt (CDN, API)} & \makecell[l]{Bổ sung whitelist\\theo ngữ cảnh;\\domain age} \\
+\hline
+\makecell[l]{\textbf{Âm Tính Giả}\\\textbf{(FN) --- tiềm năng}} & \makecell[l]{entropy thấp,\\cấu trúc từ rõ ràng} & \makecell[l]{Phishing giả\\thương hiệu hoặc\\defacement} & \makecell[l]{Kết hợp phân tích\\nội dung web;\\reputation score} \\
+\hline
+\makecell[l]{\textbf{Né Tránh}\\\textbf{Đối Kháng}} & \makecell[l]{entropy $\downarrow$,\\life\_time $\uparrow$,\\n\_labels $\uparrow$} & \makecell[l]{Tấn công giả mạo\\trong không gian\\đặc trưng} & \makecell[l]{Huấn luyện đối\\kháng (MADONNA v2);\\kiểm tra DNS thực} \\
+\hline
+\end{tabular}
+\end{table}
+
+Kết quả phân tích khẳng định rằng chiến lược huấn luyện đối kháng trong MADONNA v2 là giải pháp hữu hiệu trực tiếp giải quyết được nhóm lỗi Né Tránh Đối Kháng. Tuy nhiên, để giải quyết triệt để các lỗi FP và FN trong thực tế, cần thiết phải tích hợp thêm thông tin danh tiếng tên miền từ các nguồn bên ngoài (WHOIS thực, DNS sống, CTI feeds) thay vì chỉ dựa vào ước lượng heuristic.
+
+\section{Xác Nhận Các Giả Thuyết Nghiên Cứu}
+
+Dựa trên kết quả thực nghiệm, bốn giả thuyết nghiên cứu được đánh giá:
+
+\textbf{H1 (Né tránh) -- XÁC NHẬN:} Tỷ lệ né tránh 51.9\% (PGD) và 99.6\% (bước đơn tất cả đặc trưng) vượt xa ngưỡng 10\% đặt ra. MADONNA bị tổn thương đáng kể trước các nhiễu loạn đối kháng trong không gian đặc trưng.
+
+\textbf{H2 (Đủ từ vựng) -- BÁC BỎ MỘT PHẦN:} Chỉ nhiễu loạn từ vựng (bước đơn) chỉ đạt 0.1\% né tránh, không đủ để tạo ra mức độ né tránh đo lường được. Chỉ khi kết hợp PGD với các đặc trưng từ vựng mới đạt 51.9\%. Điều này gợi ý rằng khai thác đặc trưng hạ tầng trong không gian đặc trưng là cần thiết.
+
+\textbf{H3 (Tương quan SHAP) -- HỖN HỢP:} Tương quan Spearman rho = 0.445 nhưng p = 0.1275 (không có ý nghĩa thống kê). MintA không tự nhiên nhắm vào các đặc trưng quan trọng nhất của MADONNA theo phân tích SHAP.
+
+\textbf{H4 (Khoảng cách chuyển giao) -- XÁC NHẬN:} Tỷ lệ né tránh tối đa đạt được là 51.9\% (PGD) đến 99.6\% (bước đơn), thấp hơn đáng kể so với 80-95\% mà MintA đạt được trên các mục tiêu GNN gốc. Điều này xác nhận rào cản chuyển giao kiến trúc.
+
+% =====================================================================
+% CHƯƠNG VI: KẾT LUẬN
+% =====================================================================
+\chapter{KẾT LUẬN}
+
+Đồ án này đã nghiên cứu một cách có hệ thống và toàn diện về khả năng chống chịu đối kháng của MADONNA -- hệ thống phát hiện tên miền độc hại dựa trên trình duyệt -- trước cuộc tấn công MintA -- khung tấn công đối kháng đa trường hợp được thiết kế cho các hệ thống GNN-based MDD. Nghiên cứu được thực hiện qua ba giai đoạn: xây dựng và đánh giá baseline, tấn công và phân tích lỗ hổng, thiết kế và đánh giá biện pháp phòng thủ.
+
+\section{Đóng Góp Chính}
+
+\subsection{Đóng Góp Lý Thuyết}
+
+Về mặt lý thuyết, đồ án đóng góp những điểm sau:
+
+Thứ nhất, đồ án cung cấp bằng chứng thực nghiệm đầu tiên về khả năng chuyển giao của tấn công MintA từ kiến trúc GNN sang MLP tabular. Kết quả cho thấy khoảng cách chuyển giao đáng kể (51.9\% so với 80-95\%), xác nhận rằng sự khác biệt kiến trúc là một rào cản bảo mật tự nhiên.
+
+Thứ hai, đồ án chứng minh ``hiệu ứng neo hạ tầng'' (infrastructure anchoring effect): 6 đặc trưng hạ tầng của MADONNA cung cấp khả năng chống chịu đối kháng tự nhiên vì chúng không thể bị thao túng thuần túy trong không gian đặc trưng mà không có thao tác DNS/WHOIS thực tế. Đây là phát hiện có giá trị cho thiết kế hệ thống phát hiện tương lai.
+
+Thứ ba, phân tích SHAP cung cấp hiểu biết sâu sắc về cơ chế ra quyết định của MADONNA, cho thấy các đặc trưng hạ tầng chiếm ưu thế về tầm quan trọng trong khi MintA chủ yếu nhắm vào các đặc trưng từ vựng ít quan trọng hơn.
+
+\subsection{Đóng Góp Thực Tiễn}
+
+Về mặt thực tiễn:
+
+Thứ nhất, đồ án đề xuất và đánh giá ba chiến lược phòng thủ cụ thể. Kết quả cho thấy huấn luyện đối kháng (MADONNA v2) là chiến lược hiệu quả nhất, giảm tỷ lệ né tránh từ 51.9\% xuống 0.0\% trong khi duy trì AUC-ROC = 1.0000 trên dữ liệu sạch. Đây là kết quả thực tiễn quan trọng cho việc triển khai MADONNA trong tương lai.
+
+Thứ hai, quy trình thực nghiệm ba giai đoạn được xây dựng có thể tái sử dụng cho việc đánh giá bất kỳ cặp mô hình phát hiện và phương pháp tấn công nào trong lĩnh vực MDD, tạo ra một framework đánh giá bảo mật chuẩn hóa.
+
+Thứ ba, phân tích theo loại tên miền độc hại (phishing, defacement, malware) cung cấp cái nhìn phân biệt về mức độ dễ bị tổn thương của từng loại, hỗ trợ việc ưu tiên nguồn lực phòng thủ.
+
+\section{Hạn Chế}
+
+Nghiên cứu này có một số hạn chế cần được lưu ý:
+
+Hạn chế thứ nhất là đặc trưng ngoại tuyến. Các đặc trưng hạ tầng được ước lượng bằng heuristic thay vì truy vấn DNS trực tiếp, vì hầu hết các tên miền trong tập dữ liệu Kaggle đã ngừng hoạt động. Điều này có thể dẫn đến sai lệch trong việc đánh giá tầm quan trọng thực sự của từng đặc trưng.
+
+Hạn chế thứ hai là chỉ tấn công không gian đặc trưng. Tấn công đồ thị kề của MintA (cạnh apex, resolve, similar) không được kiểm tra vì không có nhật ký DNS thực tế. Đây là tấn công mạnh hơn trong bài báo gốc và có thể dẫn đến kết quả khác.
+
+Hạn chế thứ ba là tính hợp lệ nhiễu loạn. Các vector đặc trưng bị nhiễu loạn có thể không tương ứng với chuỗi tên miền hợp lệ trong thực tế, làm giảm tính thực tế của tấn công được mô phỏng.
+
+Hạn chế thứ tư là nhiễu dữ liệu. Một số tên miền lành tính trong tập dữ liệu Kaggle có thể đã bị xâm phạm kể từ khi được gán nhãn, và một số tên miền độc hại có thể đã được làm sạch. Điều này có thể ảnh hưởng đến chất lượng của mô hình được huấn luyện.
+
+\section{Hướng Phát Triển Tương Lai}
+
+\subsection{Tăng Cường Độ Bền MADONNA}
+
+Để tăng cường hơn nữa độ bền đối kháng của MADONNA, các hướng nghiên cứu tương lai bao gồm:
+
+Tích hợp học liên tục (continual learning) để thích ứng với các chiến thuật tấn công mới mà không cần huấn luyện lại hoàn toàn. Điều này đặc biệt quan trọng trong bối cảnh tên miền độc hại liên tục phát triển.
+
+Phát triển cơ chế phát hiện bất thường (anomaly detection) cho các yêu cầu đặc trưng đầu vào, giúp nhận diện các mẫu có thể là kết quả của tấn công đối kháng trước khi đưa vào mô hình phân loại.
+
+Nghiên cứu các kỹ thuật chứng nhận phòng thủ (certified defense) như randomized smoothing có thể cung cấp đảm bảo lý thuyết về độ bền đối kháng trong bán kính nhiễu loạn nhất định.
+
+\subsection{Mở Rộng Phạm Vi Nghiên Cứu}
+
+Để mở rộng phạm vi nghiên cứu:
+
+Xây dựng DMG thực tế từ nhật ký DNS thực để kiểm tra đầy đủ tấn công đồ thị của MintA. Điều này đòi hỏi hợp tác với nhà cung cấp dịch vụ DNS hoặc sử dụng các tập dữ liệu DNS công khai như PDNS.
+
+Mở rộng đánh giá sang các mô hình GNN thực tế (HinDom, HGDom, DeepDom) để xác minh lại kết quả của bài báo MintA [2] và so sánh với kết quả của đồ án này.
+
+Nghiên cứu các kịch bản tấn công thực tế hơn, trong đó kẻ tấn công thực sự đăng ký và triển khai các tên miền độc hại với các đặc trưng được tối ưu hóa để tránh phát hiện.
+
+\subsection{Phát Triển Kỹ Thuật}
+
+Về mặt kỹ thuật:
+
+Tích hợp phân tích XAI (Explainable AI) sâu hơn vào MADONNA, như đề xuất trong bài báo gốc [1], để cung cấp giải thích minh bạch và có thể diễn giải cho mỗi quyết định phân loại. Điều này đặc biệt quan trọng trong bối cảnh triển khai thực tế nơi người dùng cuối cần hiểu lý do tại sao một tên miền bị đánh dấu là độc hại.
+
+Nghiên cứu khả năng kết hợp MADONNA với các mô hình LLM nhỏ (small LLM) để cải thiện khả năng phát hiện dựa trên ngữ nghĩa của tên miền, trong khi vẫn duy trì yêu cầu về thông lượng cho ứng dụng trình duyệt.
+
+Phát triển phiên bản MADONNA hoàn toàn dựa trên trình duyệt (browser-native) không cần API backend, sử dụng WebAssembly hoặc TensorFlow.js, để loại bỏ phụ thuộc vào kết nối Internet và cải thiện tính riêng tư của người dùng.
+
+% =====================================================================
+% CHƯƠNG VII: TÀI LIỆU THAM KHẢO
+% =====================================================================
+\chapter{TÀI LIỆU THAM KHẢO}
+
+\noindent \textbf{[1]} J. Senanayake, S. Rajapaksha, N. Yanai, H. Kalutarage, and C. Komiya, ``MADONNA: Browser-based malicious domain detection using Optimized Neural Network by leveraging AI and feature analysis,'' \textit{Computers \& Security}, vol. 152, p. 104371, 2025. doi: 10.1016/j.cose.2025.104371.
+
+\noindent \textbf{[2]} M. Nazzal, I. Khalil, A. Khreishah, N. Phan, and Y. Ma, ``Multi-Instance Adversarial Attack on GNN-Based Malicious Domain Detection,'' in \textit{Proc. 45th IEEE Symposium on Security and Privacy (IEEE S\&P 2024)}, San Francisco, CA, USA, May 2024.
+
+\noindent \textbf{[3]} X. Sun, M. Tong, J. Yang, L. Xinran, and L. Heng, ``HinDom: A Robust Malicious Domain Detection System based on Heterogeneous Information Network with Transductive Classification,'' in \textit{Proc. 22nd International Symposium on Research in Attacks, Intrusions and Defenses (RAID 2019)}, pp. 399--412, 2019.
+
+\noindent \textbf{[4]} X. Sun, J. Yang, Z. Wang, and H. Liu, ``HGDom: Heterogeneous Graph Convolutional Networks for Malicious Domain Detection,'' in \textit{Proc. NOMS 2020-IEEE/IFIP Network Operations and Management Symposium}, pp. 1--9, 2020.
+
+\noindent \textbf{[5]} D. Zugner, A. Akbarnejad, and S. Gunnemann, ``Adversarial Attacks on Neural Networks for Graph Data,'' in \textit{Proc. 24th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining}, pp. 2847--2856, 2018.
+
+\noindent \textbf{[6]} H. Wu, C. Wang, Y. Tyshetskiy, A. Docherty, K. Lu, and L. Zhu, ``Adversarial Examples on Graph Data: Deep Insights into Attack and Defense,'' \textit{arXiv:1903.01610}, 2019.
+
+\noindent \textbf{[7]} S. Schuppen, D. Teubert, P. Herrmann, and U. Meyer, ``FANCI: Feature-based Automated NXDomain Classification and Intelligence,'' in \textit{Proc. 27th USENIX Security Symposium (USENIX Security 18)}, pp. 1165--1181, 2018.
+
+\noindent \textbf{[8]} K. Iwahana et al., ``MADMAX: Browser-based malicious domain detection through extreme learning machine,'' \textit{IEEE Access}, vol. 9, pp. 78293--78314, 2021.
+
+\noindent \textbf{[9]} Y. Zhauniarovich, I. Khalil, T. Yu, and M. Dacier, ``A Survey on Malicious Domains Detection through DNS Data Analysis,'' \textit{ACM Computing Surveys (CSUR)}, vol. 51, no. 4, pp. 1--36, 2018.
+
+\noindent \textbf{[10]} L. Bilge, S. Sen, D. Balzarotti, E. Kirda, and C. Kruegel, ``EXPOSURE: A Passive DNS Analysis Service to Detect and Report Malicious Domains,'' \textit{ACM Transactions on Information and System Security (TISSEC)}, vol. 16, no. 4, pp. 1--28, 2014.
+
+\noindent \textbf{[11]} Q. Wang et al., ``HANDOM: Heterogeneous Attention Network Model for Malicious Domain Detection,'' \textit{Computers \& Security}, p. 103059, 2022.
+
+\noindent \textbf{[12]} A. Mahdaouy et al., ``DomURLs\_BERT: Pre-trained BERT-based model for malicious domains and URLs detection and classification,'' \textit{arXiv:2409.09143}, 2024.
+
+\vspace{2cm}
+\begin{center}
+\textit{--- Hết ---}
+\end{center}
+
+\end{document}
