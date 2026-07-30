@@ -360,6 +360,67 @@ Hai chủ đề lặp lại xuyên suốt cả năm tài liệu tham khảo đá
 Khảo sát SCM của Kamath và cộng sự nhắc trực tiếp đến công nghệ 3D XPoint, nền tảng của chính sản phẩm Optane được phân tích ở mục~\ref{sec:optane}, với tuyên bố từ Intel rằng công nghệ này nhanh hơn SSD NAND tới một nghìn lần và có độ bền cao hơn một nghìn lần \cite{kamath2019}. Dù những con số đo thực tế trong mục~\ref{sec:optane} cho thấy bức tranh khiêm tốn hơn nhiều so với tuyên bố tiếp thị ban đầu, hướng đi chung là rõ ràng: NVM đang biến đổi phân cấp bộ nhớ từ một tập hợp các tầng rời rạc, mỗi tầng phục vụ một vai trò cố định, thành một phổ liên tục các lựa chọn về tốc độ, mật độ, và chi phí, nơi kiến trúc sư hệ thống có thể phối hợp nhiều công nghệ bộ nhớ tùy theo đặc điểm khối lượng công việc cụ thể.
 
 % ======================================================================
+\section{Câu hỏi liên quan}
+% ======================================================================
+
+Bổ sung hai cặp hỏi--đáp mở rộng phạm vi thảo luận của báo cáo tới các
+vấn đề thực tiễn và xu hướng gần đây của Storage-Class Memory.
+
+\subsection{Câu hỏi 1 --- Tình trạng sử dụng Intel Optane hiện nay}
+
+\textbf{Câu hỏi:} Intel Optane hiện nay còn được sử dụng rộng rãi không?
+Được dùng ở đâu? Nếu không còn phổ biến, nhóm có thể nêu lý do tại sao
+Optane thất bại trên thị trường?
+
+\textbf{Trả lời.} Intel Optane (cả dòng DC Persistent Memory Module cho
+máy chủ lẫn M10/M15 cho client) không còn được sản xuất mới kể từ khi
+Intel tuyên bố ngừng kinh doanh mảng bộ nhớ vào năm 2022, sau khi đã
+dừng phát triển công nghệ 3D XPoint từ 2020. Tuy vậy, các module Optane
+vẫn được săn đón ở thị trường second-hand và cộng đồng homelab nhờ độ
+bền ghi cao, độ trễ đọc/ghi thấp hơn NAND Flash nhiều bậc, và mức tiêu
+thụ điện năng idle gần bằng 0. Những đặc tính này khiến Optane trở
+thành lựa chọn lý tưởng cho boot drive của máy chủ, router, firewall;
+ví dụ cá nhân, một module Intel Optane M10 16\,GB M.2 đang được dùng
+làm boot drive cho router/firewall OPNsense. Ba nguyên nhân chính khiến
+Optane thất bại thương mại: (i)~\emph{Giá thành và thời điểm ra mắt
+không thuận lợi:} giai đoạn 2020--2022 trùng với lúc giá DRAM và NAND
+Flash giảm xuống mức kỷ lục, nên các datacenter có thêm ngân sách đã
+dành toàn bộ cho DRAM thuần, vốn cho hiệu năng cao hơn rõ rệt so với
+những gì Optane mang lại, như đã phân tích ở mục~\ref{sec:optane};
+(ii)~\emph{Hệ sinh thái khép kín:} Optane hoạt động tối ưu chỉ trên
+nền tảng Intel, dùng giao thức DDR-T và bộ điều khiển bộ nhớ tích hợp
+trên CPU Cascade Lake/Ice Lake, không tương thích với các giao thức mở
+đang nổi lên như CXL; (iii)~\emph{Băng thông và dải ứng dụng hẹp:}
+như bảng~\ref{tab:optane-results} cho thấy, latency đọc ngẫu nhiên của
+Optane cao gấp khoảng ba lần DRAM và bất đối xứng đọc/ghi đạt
+$\sim$2{,}9 lần, khiến Optane không thể thay thế DRAM cho phần lớn
+workload đa dụng.
+
+\subsection{Câu hỏi 2 --- SCM có giải quyết nghẽn băng thông RAM/KV cache cho AI?}
+
+\textbf{Câu hỏi:} Trong các công nghệ SCM (ReRAM, PCM, \ldots), công
+nghệ nào giải quyết tốt nhất bài toán nghẽn băng thông RAM và KV cache
+cho các tác vụ AI hiện nay?
+
+\textbf{Trả lời.} Không có công nghệ SCM đơn lẻ nào --- kể cả PCM hay
+ReRAM --- giải quyết được bài toán băng thông bộ nhớ cho các tác vụ AI
+ở thời điểm hiện tại. Nguyên nhân cốt lõi là bản chất của SCM nằm giữa
+DRAM truyền thống và NAND Flash (bảng~\ref{tab:scm-comparison}), nên
+thông lượng của mọi SCM vẫn thấp hơn DRAM. Trong khi đó, các workload
+AI hiện đại (training mô hình lớn, suy luận với batch cao,
+retrieval-augmented generation) đòi hỏi băng thông vượt quá khả năng
+của cả DRAM thông thường, buộc ngành phải chuyển sang các kiến trúc
+bộ nhớ băng thông cao hơn như Unified Memory trong Apple Silicon,
+HBM3e và HBM4 trong các accelerator của NVIDIA/AMD, hoặc các fabric
+mở như CXL --- đều là những hướng vượt ra ngoài phạm vi của tầng
+storage-class. Kết quả đo thực trên Optane DC PMM ở
+mục~\ref{sec:optane} cũng củng cố nhận định này: băng thông đọc tối đa
+đạt 39{,}4 GB/s trên 6 DIMM, thấp hơn nhiều so với băng thông của
+HBM3e trong cùng giai đoạn. Như vậy, SCM hiện nay phù hợp với vai trò
+mở rộng dung lượng bộ nhớ bền vững hơn là giải quyết nghẽn băng thông
+cho AI.
+
+% ======================================================================
 \renewcommand{\refname}{Tài liệu tham khảo}
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
 % ======================================================================
