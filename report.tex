@@ -97,6 +97,25 @@ Phân cấp bộ nhớ của một hệ thống máy tính hiện đại đượ
 
 Khoảng cách hiệu năng giữa DRAM và lưu trữ thứ cấp này đã tồn tại trong nhiều thập kỷ và ngày càng trở thành nút thắt cổ chai khi khối lượng dữ liệu cần xử lý tăng nhanh hơn tốc độ cải thiện của chính DRAM và Flash. Đồng thời, việc thu nhỏ DRAM theo định luật Moore đang tiệm cận giới hạn vật lý: tụ điện trong mỗi ô càng nhỏ thì càng khó giữ đủ điện tích để phân biệt rõ trạng thái 0 và 1, còn Flash gặp vấn đề tương tự với lớp oxide tunnel mỏng dần làm tăng nhiễu xuyên kênh (cross-talk) và giảm số chu kỳ ghi/xóa chịu được \cite{meena2014}.
 
+\begin{table}[h]
+\centering
+\caption{Tại sao Flash không thể thay thế DRAM: đối chiếu ở cấp đặc tính thiết bị \cite{meena2014, kamath2019}}
+\label{tab:dram-vs-flash}
+\begin{tabular}{p{3.6cm}p{3.6cm}p{3.6cm}p{3.6cm}}
+\toprule
+\textbf{Đặc tính} & \textbf{DRAM} & \textbf{Flash NAND} & \textbf{Hệ quả} \\
+\midrule
+Phương thức truy cập & Load/Store theo byte & I/O controller theo block/page & Flash không thể thay thế CPU truy cập trực tiếp \\
+\addlinespace
+Độ trễ trung bình & $\sim 81$ ns & $\sim 100\,\mu$s & Flash chậm hơn DRAM khoảng ba bậc độ lớn \\
+\addlinespace
+Độ bền ghi & Thực tế vô hạn & $10^4$--$10^5$ chu kỳ & Flash không phù hợp cho workload ghi nhiều \\
+\addlinespace
+Bảo toàn dữ liệu & Bay hơi (cần refresh) & Phi khả biến & DRAM thua thiệt về tiêu thụ năng lượng tĩnh \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Trước áp lực đó, giới nghiên cứu bán dẫn đã theo đuổi một nhóm công nghệ bộ nhớ phi khả biến mới gọi chung là NVM (Non-Volatile Memory), với mục tiêu kết hợp tốc độ gần với DRAM, khả năng định địa chỉ theo byte như bộ nhớ chính, và tính bền vững của lưu trữ. Trong số đó, Phase Change Memory (PCM) và Resistive RAM (ReRAM) là hai công nghệ được nghiên cứu sâu nhất và gần thương mại hóa nhất trong nhóm NVM mới nổi. Khi một công nghệ NVM được đặt trực tiếp lên bus bộ nhớ và đạt hiệu năng đủ gần DRAM, nó được xếp vào một lớp riêng gọi là Storage-Class Memory (SCM), tầng bộ nhớ lai có tính bền vững của lưu trữ nhưng tốc độ và khả năng định địa chỉ byte gần với bộ nhớ chính \cite{kamath2019}.
 
 Báo cáo này trình bày PCM và ReRAM theo hai góc nhìn bổ sung cho nhau: cơ chế vật lý cấp ô nhớ (mục~\ref{sec:pcm} và~\ref{sec:reram-physics}), kiến trúc ứng dụng ở cấp hệ thống khi ReRAM được dùng làm bộ tăng tốc tính toán (mục~\ref{sec:reram-arch}), khái niệm SCM và các hướng nghiên cứu cải thiện nó (mục~\ref{sec:scm} và~\ref{sec:scm-research}), và cuối cùng là một trường hợp thực tế đo hiệu năng của sản phẩm SCM thương mại đầu tiên trên thị trường, Intel Optane DC Persistent Memory Module (mục~\ref{sec:optane}).
@@ -284,7 +303,28 @@ Phần trên trình bày SCM từ góc độ lý thuyết và mô phỏng. Phầ
 
 Optane DC PMM gắn trực tiếp lên khe DIMM, kết nối với bộ điều khiển bộ nhớ tích hợp (iMC) trên CPU qua giao thức DDR-T, tương thích cơ điện với DDR4 nhưng cho phép độ trễ biến đổi thay vì độ trễ cố định như DDR4 thông thường. Tính bền vững dữ liệu được đảm bảo nhờ một vùng gọi là ADR domain (Asynchronous DRAM Refresh): một khi dữ liệu store tới được iMC, nó được coi là an toàn nhờ pin hoặc tụ dự phòng đảm bảo flush hoàn tất trong dưới 100 $\mu$s khi mất điện. Vùng ADR không bao gồm cache của CPU \cite{izraelevitz2019}.
 
-Thiết bị có hai chế độ vận hành. \textbf{Memory Mode} (cached) dùng Optane để mở rộng dung lượng RAM, với DRAM liền kề đóng vai trò cache write-back hoàn toàn trong suốt với hệ điều hành, nhưng đánh đổi lại là mất tính bền vững, vì toàn bộ vùng nhớ này trở thành volatile. \textbf{App Direct Mode} (uncached) lộ Optane trực tiếp làm thiết bị lưu trữ bền vững, không có DRAM cache; ứng dụng và hệ điều hành phải chủ động dùng lệnh load/store kèm các lệnh đảm bảo thứ tự như \texttt{sfence} và \texttt{clwb} để đảm bảo tính nhất quán khi xảy ra crash.
+Thiết bị có hai chế độ vận hành. \textbf{Memory Mode} (cached) dùng Optane để mở rộng dung lượng RAM, với DRAM liền kề đóng vai trò cache write-back hoàn toàn trong suốt với hệ điều hành, nhưng đánh đổi lại là mất tính bền vững, vì toàn bộ vùng nhớ này trở thành volatile. \textbf{App Direct Mode} (uncached) lộ Optane trực tiếp làm thiết bị lưu trữ bền vững, không có DRAM cache; ứng dụng và hệ điều hành phải chủ động dùng lệnh load/store kèm các lệnh đảm bảo thứ tự như \texttt{sfence} và \texttt{clwb} để đảm bảo tính nhất quán khi xảy ra crash. Bảng~\ref{tab:optane-modes} tóm tắt đặc điểm từng chế độ và workload phù hợp, dựa trên kết quả đo của Izraelevitz và cộng sự \cite{izraelevitz2019}.
+
+\begin{table}[h]
+\centering
+\caption{Hai chế độ vận hành của Optane DC PMM \cite{izraelevitz2019}}
+\label{tab:optane-modes}
+\begin{tabular}{p{3.2cm}p{5.2cm}p{5.2cm}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Memory Mode} & \textbf{App Direct Mode} \\
+\midrule
+Vai trò của DRAM & Cache write-back trong suốt & Bộ nhớ chính thông thường \\
+\addlinespace
+Vai trò của Optane & Mở rộng dung lượng RAM & Thiết bị lưu trữ bền vững \\
+\addlinespace
+Tính bền vững dữ liệu & Không (volatile) & Có, khi dùng kèm flush/fence \\
+\addlinespace
+Độ phức tạp tích hợp & Thấp, OS không cần thay đổi & Cao, ứng dụng phải tự quản lý nhất quán \\
+\addlinespace
+Workload phù hợp & Mở rộng RAM không cần persistence & Cấu trúc dữ liệu bền vững, cơ sở dữ liệu \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 CPU truy cập Optane qua lệnh load/store ở cấp cache line, 64 byte, giống hệt cách truy cập DRAM, khác hẳn SSD và Flash truyền thống vốn truy cập qua giao diện khối trên PCIe hoặc SATA. Tuy vậy, granularity vật lý thực sự bên trong Optane là 256 byte: bộ điều khiển on-DIMM dịch các truy cập 64 byte của CPU thành các truy cập 256 byte bên trong, gây hiện tượng write amplification mỗi khi ghi nhỏ hơn 256 byte \cite{izraelevitz2019}.
 
@@ -347,17 +387,31 @@ Vai trò chính & Bộ nhớ chính truyền thống & Công nghệ ô nhớ phi
 \end{tabular}
 \end{table}
 
+Bảng~\ref{tab:five-tech-comparison} mở rộng so sánh sang năm công nghệ, bổ sung NAND Flash làm chuẩn đối chiếu cho tầng lưu trữ truyền thống, đồng thời đưa vào các thông số định lượng đã thu thập từ ba nguồn tham khảo chính của báo cáo \cite{wong2010, mittal2019, izraelevitz2019}.
+
+\begin{table}[h]
+\centering
+\caption{So sánh tổng hợp năm công nghệ bộ nhớ \cite{wong2010, mittal2019, izraelevitz2019}}
+\label{tab:five-tech-comparison}
+\small
+\begin{tabular}{p{3.0cm}p{2.2cm}p{2.2cm}p{2.2cm}p{2.4cm}p{2.2cm}}
+\toprule
+\textbf{Đặc tính} & \textbf{DRAM} & \textbf{PCM} & \textbf{ReRAM} & \textbf{Optane} & \textbf{NAND Flash} \\
+\midrule
+Giữ dữ liệu khi mất điện & Không & Có & Có & Có & Có \\
+\addlinespace
+Truy cập địa chỉ byte & Có & Có & Có & Có & Không (block I/O) \\
+\addlinespace
+Kích thước ô nhớ ($F^2$) & $6$ & $8$ & $4$--$10$ & $\sim 4$ (3D XPoint) & $4$ \\
+\addlinespace
+Yêu cầu selector & Không (1T1C) & Bắt buộc & Tùy chọn & Có (OTS) & Không bắt buộc \\
+\addlinespace
+Độ bền ghi (chu kỳ) & Vô hạn & $10^8$--$10^9$ & $10^{11}$ & $\sim 10^6$--$10^7$ & $10^4$--$10^5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 So sánh số liệu lý thuyết ở Bảng~\ref{tab:scm-comparison} với số liệu đo thực ở Bảng~\ref{tab:optane-results} cho thấy một khoảng cách đáng chú ý: latency đọc lý thuyết của PCM và ReRAM trong các nghiên cứu thiết bị nằm trong khoảng 10 đến 50 ns, trong khi Optane, một sản phẩm dựa trên công nghệ họ PCM đã được thương mại hóa, đo được latency đọc ngẫu nhiên thực tế lên tới 305 ns. Khoảng cách này phản ánh chi phí của toàn bộ lớp kiến trúc bao quanh ô nhớ vật lý: bộ điều khiển on-DIMM, giao thức DDR-T, granularity 256 byte, và các cơ chế wear-leveling/address indirection vận hành ngầm, những yếu tố không xuất hiện trong các con số đo ở cấp thiết bị đơn lẻ trong phòng thí nghiệm.
-
-% ======================================================================
-\section{Kết luận và xu hướng tương lai}
-% ======================================================================
-
-Báo cáo đã trình bày PCM và ReRAM theo ba lớp nội dung bổ sung cho nhau: cơ chế vật lý cấp ô nhớ, nơi PCM dựa trên tương phản pha vật liệu còn ReRAM dựa trên hình thành và đứt gãy filament qua khuyết oxy; kiến trúc ứng dụng cấp hệ thống, nơi cấu trúc crossbar của ReRAM được khai thác cho tính toán trong bộ nhớ, đặc biệt là tăng tốc mạng nơ-ron; và khái niệm Storage-Class Memory, tầng bộ nhớ lai kết hợp tính bền vững của lưu trữ với tốc độ gần DRAM, được minh chứng bằng dữ liệu đo thực tế trên Intel Optane.
-
-Hai chủ đề lặp lại xuyên suốt cả năm tài liệu tham khảo đáng được nhấn mạnh trong phần kết luận. Thứ nhất, không công nghệ NVM đơn lẻ nào hiện thỏa mãn đồng thời ba yêu cầu của một "bộ nhớ thống nhất": tốc độ cao như SRAM, mật độ cao như Flash, và phi khả biến hoàn toàn; mỗi công nghệ đánh đổi các thuộc tính này theo cách khác nhau. Thứ hai, xu hướng nghiên cứu hiện tại đang dịch chuyển từ việc thay thế hoàn toàn DRAM hoặc Flash bằng một công nghệ NVM duy nhất sang xây dựng các hệ bộ nhớ lai (hybrid memory), kết hợp SCM với DRAM hoặc SRAM để bù đắp nhược điểm lẫn nhau, đúng tinh thần của Memory Mode trên Optane.
-
-Khảo sát SCM của Kamath và cộng sự nhắc trực tiếp đến công nghệ 3D XPoint, nền tảng của chính sản phẩm Optane được phân tích ở mục~\ref{sec:optane}, với tuyên bố từ Intel rằng công nghệ này nhanh hơn SSD NAND tới một nghìn lần và có độ bền cao hơn một nghìn lần \cite{kamath2019}. Dù những con số đo thực tế trong mục~\ref{sec:optane} cho thấy bức tranh khiêm tốn hơn nhiều so với tuyên bố tiếp thị ban đầu, hướng đi chung là rõ ràng: NVM đang biến đổi phân cấp bộ nhớ từ một tập hợp các tầng rời rạc, mỗi tầng phục vụ một vai trò cố định, thành một phổ liên tục các lựa chọn về tốc độ, mật độ, và chi phí, nơi kiến trúc sư hệ thống có thể phối hợp nhiều công nghệ bộ nhớ tùy theo đặc điểm khối lượng công việc cụ thể.
 
 % ======================================================================
 \section{Câu hỏi liên quan}
@@ -419,6 +473,17 @@ mục~\ref{sec:optane} cũng củng cố nhận định này: băng thông đọ
 HBM3e trong cùng giai đoạn. Như vậy, SCM hiện nay phù hợp với vai trò
 mở rộng dung lượng bộ nhớ bền vững hơn là giải quyết nghẽn băng thông
 cho AI.
+
+
+% ======================================================================
+\section{Kết luận và xu hướng tương lai}
+% ======================================================================
+
+Báo cáo đã trình bày PCM và ReRAM theo ba lớp nội dung bổ sung cho nhau: cơ chế vật lý cấp ô nhớ, nơi PCM dựa trên tương phản pha vật liệu còn ReRAM dựa trên hình thành và đứt gãy filament qua khuyết oxy; kiến trúc ứng dụng cấp hệ thống, nơi cấu trúc crossbar của ReRAM được khai thác cho tính toán trong bộ nhớ, đặc biệt là tăng tốc mạng nơ-ron; và khái niệm Storage-Class Memory, tầng bộ nhớ lai kết hợp tính bền vững của lưu trữ với tốc độ gần DRAM, được minh chứng bằng dữ liệu đo thực tế trên Intel Optane.
+
+Hai chủ đề lặp lại xuyên suốt cả năm tài liệu tham khảo đáng được nhấn mạnh trong phần kết luận. Thứ nhất, không công nghệ NVM đơn lẻ nào hiện thỏa mãn đồng thời ba yêu cầu của một "bộ nhớ thống nhất": tốc độ cao như SRAM, mật độ cao như Flash, và phi khả biến hoàn toàn; mỗi công nghệ đánh đổi các thuộc tính này theo cách khác nhau. Thứ hai, xu hướng nghiên cứu hiện tại đang dịch chuyển từ việc thay thế hoàn toàn DRAM hoặc Flash bằng một công nghệ NVM duy nhất sang xây dựng các hệ bộ nhớ lai (hybrid memory), kết hợp SCM với DRAM hoặc SRAM để bù đắp nhược điểm lẫn nhau, đúng tinh thần của Memory Mode trên Optane.
+
+Khảo sát SCM của Kamath và cộng sự nhắc trực tiếp đến công nghệ 3D XPoint, nền tảng của chính sản phẩm Optane được phân tích ở mục~\ref{sec:optane}, với tuyên bố từ Intel rằng công nghệ này nhanh hơn SSD NAND tới một nghìn lần và có độ bền cao hơn một nghìn lần \cite{kamath2019}. Dù những con số đo thực tế trong mục~\ref{sec:optane} cho thấy bức tranh khiêm tốn hơn nhiều so với tuyên bố tiếp thị ban đầu, hướng đi chung là rõ ràng: NVM đang biến đổi phân cấp bộ nhớ từ một tập hợp các tầng rời rạc, mỗi tầng phục vụ một vai trò cố định, thành một phổ liên tục các lựa chọn về tốc độ, mật độ, và chi phí, nơi kiến trúc sư hệ thống có thể phối hợp nhiều công nghệ bộ nhớ tùy theo đặc điểm khối lượng công việc cụ thể.
 
 % ======================================================================
 \renewcommand{\refname}{Tài liệu tham khảo}
