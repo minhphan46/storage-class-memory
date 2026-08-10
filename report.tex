@@ -12,6 +12,7 @@
   \setmainfont{Times New Roman}
 \fi
 \usepackage{graphicx}
+\graphicspath{{figures/}}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
@@ -24,6 +25,8 @@
 \usepackage{fancyhdr}
 
 \renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình ảnh}
+\renewcommand{\figurename}{Hình}
 
 \geometry{a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2cm}
 
@@ -70,8 +73,7 @@
 
 \vspace{40pt}
 
-{\large\textbf{KIẾN TRÚC BỘ NHỚ PHI KHẢ BIẾN DỰA TRÊN ReRAM/PCM \\[6pt]
-VÀ ỨNG DỤNG TRONG STORAGE-CLASS MEMORY (SCM)}}
+{\large\textbf{KIẾN TRÚC BỘ NHỚ PHI KHẢ BIẾN DỰA TRÊN ReRAM/PCM VÀ ỨNG DỤNG TRONG STORAGE-CLASS MEMORY (SCM)}}
 
 \vspace{40pt}
 
@@ -86,7 +88,7 @@ VÀ ỨNG DỤNG TRONG STORAGE-CLASS MEMORY (SCM)}}
 
 \vfill
 
-{ngày 1 tháng 7 năm 2026}
+{Ngày 1 tháng 7 năm 2026}
 
 \end{titlepage}
 
@@ -120,6 +122,13 @@ Bảo toàn dữ liệu & Bay hơi (cần refresh) & Phi khả biến & DRAM thu
 \end{tabular}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{{Vấn_đề_của_phân_cấp_bộ_nhớ_truyền_thống.jpg}}
+\caption{Khoảng cách hiệu năng giữa các tầng trong phân cấp bộ nhớ truyền thống: từ thanh ghi CPU, cache SRAM, bộ nhớ chính DRAM đến các thiết bị lưu trữ SSD và HDD. Sự chênh lệch vài bậc độ lớn về độ trễ giữa DRAM và lưu trữ thứ cấp là động lực chính thúc đẩy sự ra đời của Storage-Class Memory.}
+\label{fig:memory-hierarchy-gap}
+\end{figure}
+
 Trước áp lực đó, giới nghiên cứu bán dẫn đã theo đuổi một nhóm công nghệ bộ nhớ phi khả biến mới gọi chung là NVM (Non-Volatile Memory), với mục tiêu kết hợp tốc độ gần với DRAM, khả năng định địa chỉ theo byte như bộ nhớ chính, và tính bền vững của lưu trữ. Trong số đó, Phase Change Memory (PCM) và Resistive RAM (ReRAM) là hai công nghệ được nghiên cứu sâu nhất và gần thương mại hóa nhất trong nhóm NVM mới nổi. Khi một công nghệ NVM được đặt trực tiếp lên bus bộ nhớ và đạt hiệu năng đủ gần DRAM, nó được xếp vào một lớp riêng gọi là Storage-Class Memory (SCM), tầng bộ nhớ lai có tính bền vững của lưu trữ nhưng tốc độ và khả năng định địa chỉ byte gần với bộ nhớ chính \cite{kamath2019}.
 
 Báo cáo này trình bày PCM và ReRAM theo hai góc nhìn bổ sung cho nhau: cơ chế vật lý cấp ô nhớ (mục~\ref{sec:pcm} và~\ref{sec:reram-physics}), kiến trúc ứng dụng ở cấp hệ thống khi ReRAM được dùng làm bộ tăng tốc tính toán (mục~\ref{sec:reram-arch}), khái niệm SCM và các hướng nghiên cứu cải thiện nó (mục~\ref{sec:scm} và~\ref{sec:scm-research}), và cuối cùng là một trường hợp thực tế đo hiệu năng của sản phẩm SCM thương mại đầu tiên trên thị trường, Intel Optane DC Persistent Memory Module (mục~\ref{sec:optane}).
@@ -132,6 +141,13 @@ Báo cáo này trình bày PCM và ReRAM theo hai góc nhìn bổ sung cho nhau:
 \subsection{Nguyên lý hoạt động}
 
 PCM lưu trữ thông tin bằng cách khai thác sự tương phản điện trở giữa hai pha vật lý của một hợp kim chalcogenide, phổ biến nhất là $\mathrm{Ge_2Sb_2Te_5}$ (viết tắt GST), vật liệu vốn đã được dùng trong đĩa quang ghi lại như CD-RW và DVD-RW \cite{wong2010}. Cấu trúc ô nhớ cơ bản, gọi là "mushroom cell", đặt lớp vật liệu phase change giữa điện cực trên và điện cực dưới, tiếp xúc với một "heater" tại vùng lập trình.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{{Cấu_tạo_Phase_Change_Memory_(PCM).jpg}}
+\caption{Cấu tạo một ô nhớ PCM kiểu mushroom cell: lớp vật liệu phase change (chalcogenide, ví dụ $\mathrm{Ge_2Sb_2Te_5}$) nằm giữa điện cực trên và điện cực dưới, tiếp xúc với heater tại vùng lập trình. Trạng thái amorphous (điện trở cao) và crystalline (điện trở thấp) tương ứng với hai bit nhị phân.}
+\label{fig:pcm-structure}
+\end{figure}
 
 Hai thao tác ghi dựa trên việc điều khiển nhiệt độ và tốc độ làm nguội của vùng lập trình:
 
@@ -247,6 +263,16 @@ Storage-Class Memory được định nghĩa là một tập con của NVM, vừ
 
 Hai công nghệ này chia sẻ một số ưu điểm chung: công suất rò rỉ thấp do không cần refresh liên tục như DRAM; mật độ đóng gói cao hơn, với cell size của ReRAM chỉ bằng khoảng một phần mười so với SRAM; và khả năng hoạt động như Multi-Level Cell nhờ đặc tính điện trở có thể chia thành nhiều mức trung gian. Đổi lại, cả hai cùng chia sẻ một số nhược điểm nghiêm trọng: độ trễ ghi cao, với PCM chậm hơn DRAM khoảng mười lần; và giới hạn độ bền ghi trước khi xảy ra lỗi cứng (hard error), một dạng lỗi vĩnh viễn khác hẳn lỗi mềm (soft error) vốn có thể sửa được bằng mã sửa lỗi (ECC) thông thường \cite{kamath2019}.
 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{SCM-image-2-EE-Times-contributed-article.png}
+\caption{Vị trí của Storage-Class Memory trong phân cấp bộ nhớ hiện đại: SCM nằm giữa DRAM (nhanh nhưng đắt và bay hơi) và NAND Flash (rẻ và bền vững nhưng chậm), lấp đầy khoảng trống về tốc độ, chi phí và dung lượng. Đây là tầng bộ nhớ lai mục tiêu cho các công nghệ NVM như PCM, ReRAM và 3D XPoint.}
+\label{fig:scm-position}
+\end{figure}
+
+Hình~\ref{fig:scm-position} minh họa trực quan vị trí của SCM: nó nằm ở giữa hai cực của phân cấp bộ nhớ, với mục tiêu kết hợp tốc độ gần DRAM và dung lượng, chi phí gần với NAND Flash.
+
 \subsection{So sánh định lượng với các tầng bộ nhớ khác}
 
 Bảng~\ref{tab:scm-comparison} tổng hợp số liệu định lượng so sánh trực tiếp PCM và ReRAM với HDD, Flash, và DRAM, là bộ số liệu cô đọng nhất cho thấy vị trí của SCM trong phân cấp bộ nhớ.
@@ -270,6 +296,13 @@ DRAM & 6--10 & 64 B & 50 ns & 50 ns & $\geq 10^{15}$ & Refresh \\
 \end{table}
 
 Bảng~\ref{tab:scm-comparison} cho thấy rõ vị trí trung gian của SCM: đơn vị truy cập 64 B giống DRAM, khác hẳn 4 KB của Flash hay 512 B của HDD; độ trễ đọc ở cấp chục nanosecond, gần với DRAM hơn nhiều so với Flash; nhưng độ trễ ghi của PCM cao gấp mười lần đọc, và độ bền của PCM và ReRAM đều thấp hơn DRAM nhiều bậc, từ bốn bậc (ReRAM, $10^{11}$) đến bảy bậc (PCM, $10^8$--$10^9$) độ lớn.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{{PCM_ReRAM.jpg}}
+\caption{Hai công nghệ NVM tiêu biểu cho Storage-Class Memory: PCM (lưu bằng sự chuyển pha vật liệu chalcogenide) và ReRAM (lưu bằng sự hình thành/đứt gãy filament qua khuyết oxy trong lớp oxide kim loại). Cả hai đều cho phép truy cập byte như DRAM, song có tốc độ ghi và độ bền khác nhau đáng kể.}
+\label{fig:pcm-vs-reram}
+\end{figure}
 
 % ======================================================================
 \section{Các hướng nghiên cứu cải thiện SCM}
@@ -329,6 +362,13 @@ Workload phù hợp & Mở rộng RAM không cần persistence & Cấu trúc d�
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{{Intel Optane DC Persistent Memory .jpeg}}
+\caption{Intel Optane DC Persistent Memory Module (DCPMM): sản phẩm SCM thương mại đầu tiên trên thị trường, dựa trên công nghệ 3D XPoint có quan hệ gần gũi với PCM. Module có hình thức DIMM tương thích cơ điện với DDR4 nhưng dùng giao thức DDR-T với độ trễ biến đổi.}
+\label{fig:optane-dcpmm}
+\end{figure}
 
 CPU truy cập Optane qua lệnh load/store ở cấp cache line, 64 byte, giống hệt cách truy cập DRAM, khác hẳn SSD và Flash truyền thống vốn truy cập qua giao diện khối trên PCIe hoặc SATA. Tuy vậy, granularity vật lý thực sự bên trong Optane là 256 byte: bộ điều khiển on-DIMM dịch các truy cập 64 byte của CPU thành các truy cập 256 byte bên trong, gây hiện tượng write amplification mỗi khi ghi nhỏ hơn 256 byte \cite{izraelevitz2019}.
 
